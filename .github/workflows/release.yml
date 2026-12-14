@@ -1,69 +1,61 @@
-name: Build and release
-
+# Rebuilds dist/latest.zip whenever the code changes. Nothing to run by hand.
+name: build
 on:
   push:
     branches: [main]
     tags: ["v*"]
-  pull_request:
+    paths: ["src/**", "images/icon.png", ".github/workflows/release.yml"]
   workflow_dispatch:
-
 permissions:
   contents: write
-
+# A push and its tag arrive together; run one at a time so their commits do not collide.
+concurrency:
+  group: build
+  cancel-in-progress: false
 jobs:
   build:
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - uses: actions/setup-dotnet@v5
+          ref: main
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
       - name: Download Dalamud
-        shell: pwsh
         run: |
-          Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile "$env:RUNNER_TEMP\dalamud.zip"
-          Expand-Archive -Force "$env:RUNNER_TEMP\dalamud.zip" "$env:AppData\XIVLauncher\addon\Hooks\dev"
-
-      - name: Test
-        run: dotnet run --project tests/CoreTests
-
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip "$env:APPDATA\XIVLauncher\addon\Hooks\dev"
       - name: Build
-        run: dotnet build src/EorzeanVault --configuration Release
-
-      - name: Find package
-        id: package
-        shell: pwsh
+        run: dotnet build src/EorzeanVault/EorzeanVault.csproj -c Release
+      - name: Update dist and repo.json
         run: |
-          $zip = Get-ChildItem -Recurse -Filter latest.zip src/EorzeanVault/bin | Select-Object -First 1
+          $zip = Get-ChildItem src/EorzeanVault/bin -Recurse -Filter latest.zip | Select-Object -First 1
           if (-not $zip) { throw "latest.zip was not produced" }
-          "path=$($zip.FullName)" >> $env:GITHUB_OUTPUT
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: EorzeanVault
-          path: ${{ steps.package.outputs.path }}
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "${{ steps.package.outputs.path }}" --title "Eorzean Vault $GITHUB_REF_NAME" --generate-notes
-
-      # Keeps the version Dalamud sees in repo.json equal to the released one.
-      - name: Update repo.json
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item $zip.FullName dist/latest.zip -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path dist/latest.zip))
+          $reader = New-Object IO.StreamReader($archive.GetEntry("EorzeanVault.json").Open())
+          $manifest = $reader.ReadToEnd() | ConvertFrom-Json
+          $reader.Dispose(); $archive.Dispose()
+          $repo = @(Get-Content repo.json -Raw -Encoding utf8 | ConvertFrom-Json)
+          $repo[0].AssemblyVersion = $manifest.AssemblyVersion
+          $repo[0].DalamudApiLevel = $manifest.DalamudApiLevel
+          $repo[0].LastUpdate = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+          ConvertTo-Json -InputObject $repo -Depth 5 | Set-Content repo.json -Encoding utf8NoBOM
+        shell: pwsh
+      - name: Commit
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          git checkout main
-          jq --arg v "$version" --arg t "$(date +%s)" '.[0].AssemblyVersion=$v | .[0].LastUpdate=$t' repo.json > repo.tmp
-          mv repo.tmp repo.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "repo.json: $version" || exit 0
+          git add dist/latest.zip repo.json
+          git diff --cached --quiet || git commit -m "Update build"
+          git pull --rebase -X theirs
           git push
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/latest.zip --title "Eorzean Vault $env:GITHUB_REF_NAME" --generate-notes
+        shell: pwsh

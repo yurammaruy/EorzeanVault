@@ -1,0 +1,15 @@
+{
+  "Author": "yurammaruy",
+  "Name": "Eorzean Vault",
+  "Punchline": "Todos os seus inventários em um único cofre.",
+  "Description": "Junta inventário, Armoury Chest, saddlebags, retainers e Housing Storeroom em um único inventário pesquisável, move itens entre eles com um clique e mostra quais pilhas juntar para liberar espaço. Use /evault.\n\nEN: All your storage in one searchable vault. 日本語 / Deutsch / Français supported.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/yurammaruy/EorzeanVault",
+  "Tags": [
+    "inventory",
+    "retainer",
+    "organization",
+    "utility"
+  ],
+  "IconUrl": "https://raw.githubusercontent.com/yurammaruy/EorzeanVault/main/images/icon.png"
+}

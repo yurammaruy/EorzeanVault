@@ -1,18 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.0.0</Version>
-    <Author>yurammaruy</Author>
-    <Name>Eorzean Vault</Name>
-    <Punchline>Todos os seus inventários em um único cofre.</Punchline>
-    <Description>Junta inventário, Armoury Chest, saddlebags, retainers e Housing Storeroom em um único inventário pesquisável, move itens entre eles com um clique e mostra quais pilhas juntar para liberar espaço. Use /evault.
-
-EN: All your storage in one searchable vault. 日本語 / Deutsch / Français supported.</Description>
-    <RepoUrl>https://github.com/yurammaruy/EorzeanVault</RepoUrl>
-    <Tags>inventory;retainer;organization;utility</Tags>
+    <Version>0.1.1.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PackageProjectUrl>https://github.com/yurammaruy/EorzeanVault</PackageProjectUrl>
   </PropertyGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="Localization\*.json" LogicalName="EorzeanVault.Localization.%(Filename).json" WithCulture="false" />
+    <Content Include="..\..\images\icon.png" Link="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
