@@ -1,19 +1,12 @@
 # Como publicar
 
-0. Faça **Pull** no repositório antes de copiar os arquivos.
-1. Copie todo o conteúdo desta pasta por cima da pasta do repositório, incluindo `.github`.
-2. Faça o commit e o push para a `main`.
-3. Crie a tag `v0.1.2.0` nesse commit e envie:
+1. No GitHub Desktop: **Fetch origin** e **Pull origin**.
+2. Copie todo o conteúdo desta pasta por cima da pasta do repositório, incluindo `.github`.
+3. Faça o commit e **Push origin**.
+4. Aba **Actions**: espere ficar verde. O build cria `dist/latest.zip`, atualiza o `repo.json` e cria sozinho a tag e a release.
+5. No jogo, reabra o `/xlplugins` e atualize o **Eorzean Vault**.
 
-       git tag v0.1.2.0
-       git push origin v0.1.2.0
-
-4. Aba **Actions**: espere ficar verde. O build cria `dist/latest.zip`, atualiza o `repo.json` e, com a tag, publica a release.
-5. No jogo, reabra o `/xlplugins` e instale o **Eorzean Vault**.
-
-O instalador sai do push para a `main`; a tag só acrescenta a release. Se o build ficar vermelho, mande um print da caixa **Annotations**.
-
-Nas próximas versões, mude o `<Version>` em `src/EorzeanVault/EorzeanVault.csproj` e use a tag igual. Faça **Pull** antes, porque o build grava na `main`.
+**Não crie tags à mão.** Nas próximas versões, mude só o `<Version>` em `src/EorzeanVault/EorzeanVault.csproj`.
 
 ## Primeiro teste no jogo
 
