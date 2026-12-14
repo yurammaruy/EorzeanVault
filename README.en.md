@@ -8,7 +8,9 @@ All your FFXIV storage in one vault.
 
 ## What it does
 
-- One inventory with everything, as grid or list
+- One panel per storage, each with its own icon, all visible at once
+- **Drag** an item from one panel to another to transfer it
+- Opens the game's saddlebag along with the vault (can be turned off)
 - Search, filter by category and storage, sorting
 - Shows where each item is and how many you own
 - **Organize** tab: which stacks to merge to free slots

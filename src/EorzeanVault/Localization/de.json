@@ -13,8 +13,6 @@
   "category": "Kategorie",
   "category.all": "Alle",
   "combine": "Gleiche zusammenfassen",
-  "grid": "Raster",
-  "storage": "Lager",
   "source.Inventory": "Inventar",
   "source.Armoury": "Arsenal",
   "source.Saddlebag": "Satteltasche",
@@ -31,8 +29,6 @@
   "tooltip.total": "Gesamt: {0:N0}",
   "tooltip.ilvl": "Gegenstandsstufe: {0}",
   "updated": "Gelesen am {0:g}",
-  "count": "{0:N0} Gegenstände angezeigt",
-  "empty": "Keine Gegenstände gefunden.",
   "organize.intro": "Lege diese Stapel im Spiel zusammen, um {0:N0} Plätze freizumachen.",
   "organize.none": "Nichts zusammenzulegen. Alles aufgeräumt.",
   "organize.item": "Gegenstand",
@@ -59,5 +55,8 @@
   "move.open.retainer": "Öffne das Inventar dieses Gehilfen.",
   "move.open.storeroom": "Öffne das Lager dieses Hauses.",
   "settings.storeroom": "Einrichtung ins Lager verschieben (experimentell)",
-  "settings.storeroom.note": "Noch nicht im Spiel bestätigt. Teste zuerst mit einem günstigen Möbelstück."
+  "settings.storeroom.note": "Noch nicht im Spiel bestätigt. Teste zuerst mit einem günstigen Möbelstück.",
+  "panel.help": "Ziehe Gegenstände zwischen den Feldern. Symbole anklicken zum Ein-/Ausblenden.",
+  "panel.retainercount": "Laut Spiel hat dieser Gehilfe {0:N0} Gegenstände.",
+  "settings.saddlebag": "Satteltasche zusammen mit dem Tresor öffnen"
 }

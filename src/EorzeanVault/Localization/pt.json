@@ -13,8 +13,6 @@
   "category": "Categoria",
   "category.all": "Todas",
   "combine": "Agrupar iguais",
-  "grid": "Grade",
-  "storage": "Armazenamentos",
   "source.Inventory": "Inventário do personagem",
   "source.Armoury": "Armoury Chest",
   "source.Saddlebag": "Saddlebag do chocobo",
@@ -31,8 +29,6 @@
   "tooltip.total": "Total: {0:N0}",
   "tooltip.ilvl": "Nível do item: {0}",
   "updated": "Lido em {0:g}",
-  "count": "{0:N0} itens exibidos",
-  "empty": "Nenhum item encontrado.",
   "organize.intro": "Junte estas pilhas no jogo para liberar {0:N0} espaços.",
   "organize.none": "Nada para juntar. Está tudo em ordem.",
   "organize.item": "Item",
@@ -59,5 +55,8 @@
   "move.open.retainer": "Abra o inventário deste retainer.",
   "move.open.storeroom": "Abra o Storeroom desta casa.",
   "settings.storeroom": "Mover decorações para o Storeroom (experimental)",
-  "settings.storeroom.note": "Ainda não confirmado no jogo. Teste primeiro com uma decoração barata e confira o resultado."
+  "settings.storeroom.note": "Ainda não confirmado no jogo. Teste primeiro com uma decoração barata e confira o resultado.",
+  "panel.help": "Arraste um item de um painel para outro. Clique nos ícones para mostrar ou ocultar.",
+  "panel.retainercount": "O jogo informa {0:N0} itens neste retainer.",
+  "settings.saddlebag": "Abrir o saddlebag junto com o Vault"
 }

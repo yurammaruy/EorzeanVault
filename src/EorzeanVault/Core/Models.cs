@@ -35,5 +35,10 @@ public sealed class CharacterVault
     public Dictionary<string, ContainerSnapshot> Containers { get; set; } = [];
     public Dictionary<ulong, string> RetainerNames { get; set; } = [];
 
+    /// <summary>Item count the game reports for each retainer, known before its items are read.</summary>
+    public Dictionary<ulong, int> RetainerItemCounts { get; set; } = [];
+
+    public bool HasPremiumSaddlebag { get; set; }
+
     public static string Key(ulong ownerId, int container) => $"{ownerId}:{container}";
 }

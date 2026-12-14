@@ -8,7 +8,9 @@ Todos os seus inventários do FFXIV em um único cofre.
 
 ## O que faz
 
-- Um só inventário com tudo, em grade ou lista
+- Um painel para cada armazenamento, com ícone próprio, todos visíveis ao mesmo tempo
+- **Arraste** um item de um painel para outro para transferir
+- Abre o saddlebag do jogo junto com o Vault (pode desativar)
 - Pesquisa, filtro por categoria e por armazenamento, ordenação
 - Mostra onde cada item está e quanto você tem no total
 - Aba **Organizar**: indica quais pilhas juntar para liberar espaços

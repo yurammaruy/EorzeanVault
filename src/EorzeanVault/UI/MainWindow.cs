@@ -18,7 +18,10 @@ public sealed class MainWindow : Window
     private enum Sort { Name, Quantity, Level, Category }
 
     private readonly Plugin plugin;
-    private readonly HashSet<(StorageSource, ulong)> hidden = [];
+    private const string Payload = "EVAULT_ITEM";
+
+    private readonly HashSet<StorageSource> hidden = [];
+    private (VaultEntry Entry, Location From)? dragged;
     private string search = string.Empty;
     private uint category;
     private Sort sort = Sort.Name;
@@ -26,7 +29,8 @@ public sealed class MainWindow : Window
 
     private int builtRevision = -1;
     private bool dirty = true;
-    private List<VaultEntry> entries = [];
+    private Dictionary<Panel, List<VaultEntry>> entries = [];
+    private List<Panel> panels = [];
     private VaultEntry? menuEntry;
     private bool openMenu;
     private List<(uint Id, string Name)> categories = [];
@@ -36,9 +40,9 @@ public sealed class MainWindow : Window
         : base("Eorzean Vault###EorzeanVaultMain")
     {
         this.plugin = plugin;
-        Size = new Vector2(820, 560);
+        Size = new Vector2(1180, 720);
         SizeCondition = ImGuiCond.FirstUseEver;
-        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(620, 360) };
+        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(640, 420) };
     }
 
     private Configuration Config => plugin.Configuration;
@@ -83,24 +87,8 @@ public sealed class MainWindow : Window
         }
     }
 
-    private void Rebuild(CharacterVault vault)
+    private List<VaultEntry> Arrange(List<VaultEntry> all)
     {
-        if (!dirty && builtRevision == plugin.Revision)
-            return;
-
-        dirty = false;
-        builtRevision = plugin.Revision;
-
-        var all = VaultLogic.Build(vault, c => !hidden.Contains((c.Source, c.OwnerId)), Config.CombineStacks);
-
-        categories = all
-            .Select(e => Catalog.Get(e.ItemId))
-            .Where(i => i.CategoryId != 0)
-            .Select(i => (i.CategoryId, i.Category))
-            .Distinct()
-            .OrderBy(c => c.Category, StringComparer.CurrentCulture)
-            .ToList();
-
         var filtered = all.Where(e =>
         {
             var info = Catalog.Get(e.ItemId);
@@ -109,13 +97,39 @@ public sealed class MainWindow : Window
         });
 
         var byName = StringComparer.Create(Loc.Culture, true);
-        entries = (sort switch
+        return (sort switch
         {
             Sort.Quantity => filtered.OrderByDescending(e => e.Quantity),
             Sort.Level => filtered.OrderByDescending(e => Catalog.Get(e.ItemId).ItemLevel),
             Sort.Category => filtered.OrderBy(e => Catalog.Get(e.ItemId).Category, byName),
             _ => filtered.OrderBy(e => Catalog.Get(e.ItemId).Name, byName),
         }).ThenBy(e => Catalog.Get(e.ItemId).Name, byName).ThenBy(e => e.Hq).ToList();
+    }
+
+    private void Rebuild(CharacterVault vault)
+    {
+        if (!dirty && builtRevision == plugin.Revision)
+            return;
+
+        dirty = false;
+        builtRevision = plugin.Revision;
+
+        var everything = VaultLogic.Build(vault, _ => true, true);
+        categories = everything
+            .Select(e => Catalog.Get(e.ItemId))
+            .Where(i => i.CategoryId != 0)
+            .Select(i => (i.CategoryId, i.Category))
+            .Distinct()
+            .OrderBy(c => c.Category, StringComparer.CurrentCulture)
+            .ToList();
+
+        panels = VaultLogic.Panels(vault);
+        entries = panels.ToDictionary(
+            panel => panel,
+            panel => Arrange(VaultLogic.Build(
+                vault,
+                c => c.Source == panel.Source && c.OwnerId == panel.OwnerId,
+                Config.CombinePanelStacks)));
 
         merges = VaultLogic.FindMerges(
             VaultLogic.Build(vault, _ => true, true),
@@ -132,86 +146,138 @@ public sealed class MainWindow : Window
         }
 
         Rebuild(vault);
-
-        using (var side = ImRaii.Child("##sources", new Vector2(230 * ImGuiHelpers.GlobalScale, 0), true))
-        {
-            if (side)
-                DrawSources(vault);
-        }
-
-        ImGui.SameLine();
-
-        using var main = ImRaii.Child("##main", Vector2.Zero);
-        if (!main)
-            return;
-
         DrawToolbar();
-        ImGui.TextDisabled(Loc.T("count", entries.Count));
 
         if (plugin.Mover.Status is { } status)
         {
             var color = status.Failed ? new Vector4(1f, 0.55f, 0.42f, 1f) : new Vector4(0.55f, 0.9f, 0.55f, 1f);
             ImGui.TextColored(color, Loc.T(status.Key));
         }
-
-        using var list = ImRaii.Child("##items", Vector2.Zero);
-        if (!list)
-            return;
-
-        if (entries.Count == 0)
-            ImGui.TextWrapped(Loc.T("empty"));
-        else if (Config.GridView)
-            DrawGrid(vault);
         else
-            DrawList(vault);
+        {
+            ImGui.TextDisabled(Loc.T("panel.help"));
+        }
 
-        DrawMoveMenu(vault);
+        using (var area = ImRaii.Child("##panels", Vector2.Zero))
+        {
+            if (area)
+                DrawPanels(vault);
+
+            DrawMoveMenu(vault);
+        }
+
+        if (!ImGui.IsMouseDown(ImGuiMouseButton.Left))
+            dragged = null;
     }
 
-    private void DrawSources(CharacterVault vault)
+    private void DrawPanels(CharacterVault vault)
     {
-        ImGui.TextUnformatted(Loc.T("storage"));
+        var shown = panels.Where(p => !hidden.Contains(p.Source)).ToList();
+        if (shown.Count == 0)
+            return;
+
+        var spacing = ImGui.GetStyle().ItemSpacing;
+        var available = ImGui.GetContentRegionAvail();
+        var columns = Math.Clamp((int)(available.X / (320 * ImGuiHelpers.GlobalScale)), 1, shown.Count);
+        var rows = (shown.Count + columns - 1) / columns;
+
+        // Up to two rows share the window; more than that scrolls.
+        var width = ((available.X - (spacing.X * (columns - 1))) / columns) - (rows > 2 ? ImGui.GetStyle().ScrollbarSize / columns : 0);
+        var height = Math.Max(230 * ImGuiHelpers.GlobalScale, (available.Y - spacing.Y) / Math.Min(rows, 2));
+
+        for (var index = 0; index < shown.Count; index++)
+        {
+            if (index % columns != 0)
+                ImGui.SameLine();
+
+            DrawPanel(vault, shown[index], new Vector2(width, height));
+        }
+    }
+
+    private void DrawPanel(CharacterVault vault, Panel panel, Vector2 size)
+    {
+        var id = $"##panel{panel.Source}{panel.OwnerId}";
+        var accepts = dragged is { } drag && Accepts(drag, panel);
+
+        // While dragging, the panels that can take the item light up.
+        using (ImRaii.PushColor(ImGuiCol.Border, accepts ? 0xFF6BE68Cu : ImGui.GetColorU32(ImGuiCol.Border)))
+        using (var child = ImRaii.Child(id, size, true, ImGuiWindowFlags.NoScrollbar))
+        {
+            if (child)
+                DrawPanelContents(vault, panel);
+        }
+
+        using var target = ImRaii.DragDropTarget();
+        if (!target)
+            return;
+
+        var payload = ImGui.AcceptDragDropPayload(Payload);
+        if (!payload.IsNull && dragged is { } dropped)
+        {
+            Drop(dropped, panel);
+            dragged = null;
+        }
+    }
+
+    private void DrawPanelContents(CharacterVault vault, Panel panel)
+    {
+        var icon = new Vector2(34 * ImGuiHelpers.GlobalScale);
+        ImGui.Image(SourceIcon(panel.Source), icon);
+        ImGui.SameLine();
+
+        var summary = VaultLogic.Summarize(vault)
+            .FirstOrDefault(s => s.Source == panel.Source && s.OwnerId == panel.OwnerId);
+        ImGui.BeginGroup();
+        ImGui.TextUnformatted(SourceName(vault, panel.Source, panel.OwnerId));
+        ImGui.TextDisabled(summary == null ? Loc.T("never") : $"{summary.Used}/{summary.Capacity}");
+        ImGui.EndGroup();
+        if (summary != null)
+            Tooltip(Loc.T("updated", summary.UpdatedUtc.ToLocalTime()));
+
         ImGui.Separator();
 
-        var summaries = VaultLogic.Summarize(vault);
-        foreach (var source in Enum.GetValues<StorageSource>())
+        if (summary == null)
         {
-            var found = summaries.Where(s => s.Source == source).ToList();
-            if (found.Count == 0)
-            {
-                ImGui.TextDisabled(Loc.T($"source.{source}"));
-                Tooltip(Loc.T($"hint.{source}"));
-                ImGui.TextDisabled($"   {Loc.T("never")}");
-                continue;
-            }
+            using var wrap = ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled));
+            if (panel.Source == StorageSource.RetainerInventory
+                && vault.RetainerItemCounts.TryGetValue(panel.OwnerId, out var count))
+                ImGui.TextWrapped(Loc.T("panel.retainercount", count));
 
-            foreach (var summary in found)
-            {
-                var key = (summary.Source, summary.OwnerId);
-                var shown = !hidden.Contains(key);
-                if (ImGui.Checkbox($"{SourceName(vault, source, summary.OwnerId)}##{source}{summary.OwnerId}", ref shown))
-                {
-                    if (shown)
-                        hidden.Remove(key);
-                    else
-                        hidden.Add(key);
-                    dirty = true;
-                }
-
-                Tooltip(Loc.T("updated", summary.UpdatedUtc.ToLocalTime()));
-                ImGui.TextDisabled($"   {summary.Used}/{summary.Capacity}");
-            }
+            ImGui.TextWrapped(Loc.T($"hint.{panel.Source}"));
+            return;
         }
+
+        using var grid = ImRaii.Child("##grid", Vector2.Zero);
+        if (grid)
+            DrawGrid(vault, entries[panel]);
     }
 
     private void DrawToolbar()
     {
-        var width = 180 * ImGuiHelpers.GlobalScale;
+        var button = new Vector2(30 * ImGuiHelpers.GlobalScale);
+        foreach (var source in panels.Select(p => p.Source).Distinct().ToList())
+        {
+            var visible = !hidden.Contains(source);
+            ImGui.Image(
+                SourceIcon(source), button, Vector2.Zero, Vector2.One,
+                visible ? Vector4.One : new Vector4(0.35f, 0.35f, 0.35f, 0.6f));
+            Tooltip(Loc.T($"source.{source}"));
+            if (ImGui.IsItemClicked())
+            {
+                if (visible)
+                    hidden.Add(source);
+                else
+                    hidden.Remove(source);
+            }
+
+            ImGui.SameLine();
+        }
 
         ImGui.SetNextItemWidth(-1);
         if (ImGui.InputTextWithHint("##search", Loc.T("search"), ref search, 100))
             dirty = true;
 
+        var width = 180 * ImGuiHelpers.GlobalScale;
         ImGui.SetNextItemWidth(width);
         using (var combo = ImRaii.Combo($"{Loc.T("sort")}##sort", Loc.T($"sort.{sort.ToString().ToLowerInvariant()}")))
         {
@@ -252,31 +318,25 @@ public sealed class MainWindow : Window
             }
         }
 
-        var combineStacks = Config.CombineStacks;
-        if (ImGui.Checkbox(Loc.T("combine"), ref combineStacks))
+        ImGui.SameLine();
+        var combine = Config.CombinePanelStacks;
+        if (ImGui.Checkbox(Loc.T("combine"), ref combine))
         {
-            Config.CombineStacks = combineStacks;
+            Config.CombinePanelStacks = combine;
             plugin.SaveConfig();
             dirty = true;
         }
-
-        ImGui.SameLine();
-        var grid = Config.GridView;
-        if (ImGui.Checkbox(Loc.T("grid"), ref grid))
-        {
-            Config.GridView = grid;
-            plugin.SaveConfig();
-        }
     }
 
-    private void DrawGrid(CharacterVault vault)
+    private void DrawGrid(CharacterVault vault, List<VaultEntry> items)
     {
         var size = new Vector2(Config.IconSize * ImGuiHelpers.GlobalScale);
-        var spacing = ImGui.GetStyle().ItemSpacing;
-        var columns = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + spacing.X) / (size.X + spacing.X)));
-        var rows = (entries.Count + columns - 1) / columns;
+        var spacing = new Vector2(4 * ImGuiHelpers.GlobalScale);
+        using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, spacing);
 
-        // Only the visible rows are drawn, so very large vaults stay light.
+        var columns = Math.Max(1, (int)((ImGui.GetContentRegionAvail().X + spacing.X) / (size.X + spacing.X)));
+        var rows = (items.Count + columns - 1) / columns;
+
         var clipper = ImGui.ImGuiListClipper();
         clipper.Begin(rows, size.Y + spacing.Y);
         while (clipper.Step())
@@ -286,13 +346,14 @@ public sealed class MainWindow : Window
                 for (var column = 0; column < columns; column++)
                 {
                     var index = (row * columns) + column;
-                    if (index >= entries.Count)
+                    if (index >= items.Count)
                         break;
 
                     if (column > 0)
                         ImGui.SameLine();
 
-                    DrawTile(vault, entries[index], size);
+                    using var id = ImRaii.PushId(index);
+                    DrawTile(vault, items[index], size);
                 }
             }
         }
@@ -305,57 +366,45 @@ public sealed class MainWindow : Window
     {
         var info = Catalog.Get(entry.ItemId);
         var position = ImGui.GetCursorScreenPos();
-        DrawIcon(info.Icon, entry.Hq, size);
-        ItemInteraction(vault, entry, info);
+
+        // A button rather than a plain image, so dragging it does not drag the window.
+        if (ImGui.InvisibleButton("##item", size))
+            OpenMenu(entry);
+
+        var hovered = ImGui.IsItemHovered();
+        var texture = Plugin.Textures.GetFromGameIcon(new GameIconLookup(info.Icon, entry.Hq)).GetWrapOrEmpty();
+        var draw = ImGui.GetWindowDrawList();
+        draw.AddImage(texture.Handle, position, position + size);
+        if (hovered)
+            draw.AddRect(position, position + size, 0xFFFFFFFF);
 
         if (entry.Quantity > 1)
         {
             var text = entry.Quantity >= 10000 ? $"{entry.Quantity / 1000}k" : entry.Quantity.ToString();
             var corner = position + size - ImGui.CalcTextSize(text) - new Vector2(2, 0);
-            var draw = ImGui.GetWindowDrawList();
             draw.AddText(corner + Vector2.One, 0xFF000000, text);
             draw.AddText(corner, 0xFFFFFFFF, text);
         }
-    }
 
-    private void DrawList(CharacterVault vault)
-    {
-        var size = new Vector2(ImGui.GetTextLineHeightWithSpacing());
-        var clipper = ImGui.ImGuiListClipper();
-        clipper.Begin(entries.Count, size.Y + ImGui.GetStyle().ItemSpacing.Y);
-        while (clipper.Step())
+        using (var source = ImRaii.DragDropSource())
         {
-            for (var row = clipper.DisplayStart; row < clipper.DisplayEnd; row++)
+            if (source)
             {
-                var entry = entries[row];
-                var info = Catalog.Get(entry.ItemId);
-                DrawIcon(info.Icon, entry.Hq, size);
+                // A drag carries one stack: the first one when identical items are combined.
+                dragged = (entry, entry.Locations[0]);
+                ImGui.SetDragDropPayload(Payload, new byte[] { 1 });
+                ImGui.Image(texture.Handle, size);
                 ImGui.SameLine();
-                ImGui.TextUnformatted($"{DisplayName(info, entry.Hq)}  x{entry.Quantity.ToString("N0", Loc.Culture)}");
-                ItemInteraction(vault, entry, info);
+                ImGui.TextUnformatted($"{DisplayName(info, entry.Hq)} x{entry.Locations[0].Quantity.ToString("N0", Loc.Culture)}");
+                return;
             }
         }
 
-        clipper.End();
-        clipper.Destroy();
-    }
-
-    private static void DrawIcon(uint icon, bool hq, Vector2 size)
-    {
-        var texture = Plugin.Textures.GetFromGameIcon(new GameIconLookup(icon, hq)).GetWrapOrEmpty();
-        ImGui.Image(texture.Handle, size);
-    }
-
-    private void ItemInteraction(CharacterVault vault, VaultEntry entry, ItemInfo info)
-    {
-        if (!ImGui.IsItemHovered())
+        if (!hovered || dragged != null)
             return;
 
-        if (ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseClicked(ImGuiMouseButton.Right))
-        {
-            menuEntry = entry;
-            openMenu = true;
-        }
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+            OpenMenu(entry);
 
         using var tooltip = ImRaii.Tooltip();
         ImGui.TextUnformatted(DisplayName(info, entry.Hq));
@@ -368,6 +417,38 @@ public sealed class MainWindow : Window
         ImGui.Separator();
         ImGui.TextDisabled(Loc.T("tooltip.click"));
     }
+
+    private void OpenMenu(VaultEntry entry)
+    {
+        menuEntry = entry;
+        openMenu = true;
+    }
+
+    private bool Accepts((VaultEntry Entry, Location From) drag, Panel panel) =>
+        (drag.From.Source != panel.Source || drag.From.OwnerId != panel.OwnerId)
+        && MoveRules.Targets(drag.From.Source, Catalog.Traits(drag.Entry.ItemId), Config.StoreroomMoves)
+            .Contains(panel.Source);
+
+    private void Drop((VaultEntry Entry, Location From) drag, Panel panel)
+    {
+        if (drag.From.Source == panel.Source && drag.From.OwnerId == panel.OwnerId)
+            return;
+
+        if (!Accepts(drag, panel))
+        {
+            plugin.Mover.Reject("move.none");
+            return;
+        }
+
+        var stack = new ItemStack(drag.Entry.ItemId, drag.Entry.Hq, drag.Entry.Collectable, 0, 0);
+        plugin.Mover.Move(drag.From, stack, panel.Source, panel.OwnerId);
+    }
+
+    private ImTextureID SourceIcon(StorageSource source) =>
+        Plugin.Textures
+            .GetFromManifestResource(typeof(MainWindow).Assembly, $"EorzeanVault.Icons.{source}.png")
+            .GetWrapOrEmpty()
+            .Handle;
 
     private void DrawMoveMenu(CharacterVault vault)
     {
@@ -475,6 +556,13 @@ public sealed class MainWindow : Window
         }
 
         ImGui.TextWrapped(Loc.T("settings.note"));
+
+        var openSaddlebag = Config.OpenSaddlebag;
+        if (ImGui.Checkbox(Loc.T("settings.saddlebag"), ref openSaddlebag))
+        {
+            Config.OpenSaddlebag = openSaddlebag;
+            plugin.SaveConfig();
+        }
 
         var iconSize = Config.IconSize;
         if (ImGui.SliderFloat(Loc.T("settings.iconsize"), ref iconSize, 28, 72, "%.0f"))

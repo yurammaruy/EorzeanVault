@@ -8,7 +8,9 @@ Alle deine FFXIV-Lager in einem Tresor.
 
 ## Funktionen
 
-- Ein Inventar mit allem, als Raster oder Liste
+- Ein Feld pro Lager mit eigenem Symbol, alle gleichzeitig sichtbar
+- Gegenstände zum Verschieben von Feld zu Feld **ziehen**
+- Öffnet die Satteltasche zusammen mit dem Tresor (abschaltbar)
 - Suche, Filter nach Kategorie und Lager, Sortierung
 - Zeigt, wo jeder Gegenstand liegt und wie viele du besitzt
 - Tab **Ordnen**: welche Stapel du zusammenlegen kannst, um Platz zu schaffen

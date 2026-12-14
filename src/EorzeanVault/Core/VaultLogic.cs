@@ -16,8 +16,42 @@ public sealed record MergeSuggestion(VaultEntry Entry, int CurrentStacks, int Ne
 
 public sealed record SourceSummary(StorageSource Source, ulong OwnerId, int Used, int Capacity, DateTime UpdatedUtc);
 
+public sealed record Panel(StorageSource Source, ulong OwnerId);
+
 public static class VaultLogic
 {
+    /// <summary>
+    /// Every storage the character has, read or not: one panel each, and one per retainer and house.
+    /// </summary>
+    public static List<Panel> Panels(CharacterVault vault)
+    {
+        var panels = new List<Panel>();
+        foreach (var source in Enum.GetValues<StorageSource>())
+        {
+            var owners = vault.Containers.Values.Where(c => c.Source == source).Select(c => c.OwnerId);
+            if (source is StorageSource.RetainerInventory or StorageSource.RetainerEquipment)
+                owners = owners.Concat(vault.RetainerNames.Keys);
+
+            var list = owners.Distinct().Order().ToList();
+            if (source == StorageSource.PremiumSaddlebag && list.Count == 0 && !vault.HasPremiumSaddlebag)
+                continue;
+
+            if (list.Count == 0)
+                list.Add(0);
+
+            panels.AddRange(list.Select(owner => new Panel(source, owner)));
+        }
+
+        return panels;
+    }
+
+    /// <summary>
+    /// The game reports some containers as loaded and empty before it has fetched them, so an
+    /// empty reading only counts while that storage's window is open.
+    /// </summary>
+    public static bool IsTrustworthy(ContainerSnapshot reading, bool windowOpen) =>
+        windowOpen || reading.Items.Count > 0;
+
     /// <summary>Stores a fresh reading. Returns true when the contents changed.</summary>
     public static bool Apply(CharacterVault vault, ContainerSnapshot fresh)
     {

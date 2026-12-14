@@ -9,9 +9,10 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>pt (default), en, ja, de or fr.</summary>
     public string Language { get; set; } = "pt";
 
-    public bool CombineStacks { get; set; } = true;
-    public bool GridView { get; set; } = true;
-    public float IconSize { get; set; } = 44f;
+    public bool CombinePanelStacks { get; set; }
+    /// <summary>Opens the game's saddlebag along with the vault, so it is read and can receive items.</summary>
+    public bool OpenSaddlebag { get; set; } = true;
+    public float IconSize { get; set; } = 40f;
 
     /// <summary>Experimental: not yet confirmed in game, so it starts off.</summary>
     public bool StoreroomMoves { get; set; }

@@ -13,8 +13,6 @@
   "category": "Catégorie",
   "category.all": "Toutes",
   "combine": "Regrouper les identiques",
-  "grid": "Grille",
-  "storage": "Stockage",
   "source.Inventory": "Inventaire",
   "source.Armoury": "Arsenal",
   "source.Saddlebag": "Sacoche de chocobo",
@@ -31,8 +29,6 @@
   "tooltip.total": "Total : {0:N0}",
   "tooltip.ilvl": "Niveau d'objet : {0}",
   "updated": "Lu le {0:g}",
-  "count": "{0:N0} objets affichés",
-  "empty": "Aucun objet trouvé.",
   "organize.intro": "Fusionnez ces piles en jeu pour libérer {0:N0} emplacements.",
   "organize.none": "Rien à fusionner. Tout est rangé.",
   "organize.item": "Objet",
@@ -59,5 +55,8 @@
   "move.open.retainer": "Ouvrez l'inventaire de ce servant.",
   "move.open.storeroom": "Ouvrez la réserve de ce logement.",
   "settings.storeroom": "Déplacer les meubles vers la réserve (expérimental)",
-  "settings.storeroom.note": "Pas encore confirmé en jeu. Essayez d'abord avec un meuble peu coûteux."
+  "settings.storeroom.note": "Pas encore confirmé en jeu. Essayez d'abord avec un meuble peu coûteux.",
+  "panel.help": "Glissez un objet d'un panneau à l'autre. Cliquez les icônes pour afficher ou masquer.",
+  "panel.retainercount": "Le jeu indique {0:N0} objets sur ce servant.",
+  "settings.saddlebag": "Ouvrir la sacoche avec le coffre"
 }

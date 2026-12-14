@@ -59,16 +59,27 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
     internal static readonly string[] RetainerWindows =
         ["InventoryRetainer", "InventoryRetainerLarge", "RetainerCharacter"];
 
+    private int saddlebagSeen;
+
     /// <summary>Updates the vault with everything readable right now. Returns true if it changed.</summary>
     public bool Scan(CharacterVault vault)
     {
-        var changed = Read(vault, StorageSource.Inventory, 0, Inventory);
-        changed |= Read(vault, StorageSource.Armoury, 0, Armoury);
-        changed |= Read(vault, StorageSource.Saddlebag, 0, Saddlebag);
+        var changed = Read(vault, StorageSource.Inventory, 0, Inventory, true);
+        changed |= Read(vault, StorageSource.Armoury, 0, Armoury, true);
+        // The window has to be up for a moment before an empty saddlebag can be believed.
+        saddlebagSeen = AnyVisible(["InventoryBuddy"]) ? saddlebagSeen + 1 : 0;
+        var saddlebagOpen = saddlebagSeen > 1;
+        changed |= Read(vault, StorageSource.Saddlebag, 0, Saddlebag, saddlebagOpen);
 
         var player = PlayerState.Instance();
         if (player != null && player->HasPremiumSaddlebag)
-            changed |= Read(vault, StorageSource.PremiumSaddlebag, 0, PremiumSaddlebag);
+        {
+            changed |= !vault.HasPremiumSaddlebag;
+            vault.HasPremiumSaddlebag = true;
+            changed |= Read(vault, StorageSource.PremiumSaddlebag, 0, PremiumSaddlebag, saddlebagOpen);
+        }
+
+        changed |= ListRetainers(vault);
 
         changed |= ScanRetainer(vault);
         changed |= ScanStoreroom(vault);
@@ -107,6 +118,35 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         return house.Id == 0 || house.Id == ulong.MaxValue ? null : house.Id;
     }
 
+    /// <summary>Names every retainer once the game has the list, even before their items are read.</summary>
+    private static bool ListRetainers(CharacterVault vault)
+    {
+        var manager = RetainerManager.Instance();
+        if (manager == null || !manager->IsReady)
+            return false;
+
+        var changed = false;
+        for (uint index = 0; index < manager->GetRetainerCount(); index++)
+        {
+            var retainer = manager->GetRetainerBySortedIndex(index);
+            if (retainer == null || retainer->RetainerId == 0)
+                continue;
+
+            var id = retainer->RetainerId;
+            var name = retainer->NameString;
+            int count = retainer->ItemCount;
+            if (vault.RetainerNames.GetValueOrDefault(id) != name
+                || vault.RetainerItemCounts.GetValueOrDefault(id, -1) != count)
+            {
+                vault.RetainerNames[id] = name;
+                vault.RetainerItemCounts[id] = count;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
     private bool ScanRetainer(CharacterVault vault)
     {
         if (ActiveRetainer() is not { } id)
@@ -126,14 +166,19 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
             }
         }
 
-        changed |= Read(vault, StorageSource.RetainerInventory, id, RetainerPages);
-        changed |= Read(vault, StorageSource.RetainerEquipment, id, RetainerGear);
+        changed |= Read(vault, StorageSource.RetainerInventory, id, RetainerPages, true);
+        changed |= Read(vault, StorageSource.RetainerEquipment, id, RetainerGear, true);
         return changed;
     }
 
     private bool ScanStoreroom(CharacterVault vault) =>
         CurrentHouse() is { } house
-        && Read(vault, StorageSource.Storeroom, house, IsIndoors ? IndoorStoreroom : OutdoorStoreroom);
+        && Read(
+            vault,
+            StorageSource.Storeroom,
+            house,
+            IsIndoors ? IndoorStoreroom : OutdoorStoreroom,
+            AnyVisible(["HousingGoods"]));
 
     internal bool AnyVisible(IEnumerable<string> windows)
     {
@@ -147,7 +192,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         return false;
     }
 
-    private static bool Read(CharacterVault vault, StorageSource source, ulong owner, InventoryType[] types)
+    private static bool Read(CharacterVault vault, StorageSource source, ulong owner, InventoryType[] types, bool windowOpen)
     {
         var manager = InventoryManager.Instance();
         if (manager == null)
@@ -183,7 +228,8 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
                     index));
             }
 
-            changed |= VaultLogic.Apply(vault, snapshot);
+            if (VaultLogic.IsTrustworthy(snapshot, windowOpen))
+                changed |= VaultLogic.Apply(vault, snapshot);
         }
 
         return changed;

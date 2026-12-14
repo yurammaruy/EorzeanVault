@@ -138,6 +138,8 @@ public sealed unsafe class Mover
         return false;
     }
 
+    public void Reject(string reason) => Status = new MoveStatus(reason, true);
+
     public void Reset()
     {
         pending = null;

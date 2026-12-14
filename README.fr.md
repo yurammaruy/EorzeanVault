@@ -8,7 +8,9 @@ Tous vos stockages FFXIV dans un seul coffre.
 
 ## Fonctionnalités
 
-- Un inventaire unique, en grille ou en liste
+- Un panneau par stockage, avec son icône, tous visibles en même temps
+- **Glissez** un objet d'un panneau à l'autre pour le transférer
+- Ouvre la sacoche avec le coffre (désactivable)
 - Recherche, filtres par catégorie et stockage, tri
 - Indique où se trouve chaque objet et combien vous en avez
 - Onglet **Ranger** : les piles à fusionner pour libérer des emplacements

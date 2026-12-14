@@ -1,11 +1,12 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.1.0</Version>
+    <Version>0.1.2.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageProjectUrl>https://github.com/yurammaruy/EorzeanVault</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Localization\*.json" LogicalName="EorzeanVault.Localization.%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="Icons\*.png" LogicalName="EorzeanVault.Icons.%(Filename).png" WithCulture="false" />
     <Content Include="..\..\images\icon.png" Link="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

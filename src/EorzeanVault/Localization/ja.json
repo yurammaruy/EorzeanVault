@@ -13,8 +13,6 @@
   "category": "カテゴリ",
   "category.all": "すべて",
   "combine": "同じアイテムをまとめる",
-  "grid": "グリッド",
-  "storage": "保管場所",
   "source.Inventory": "所持品",
   "source.Armoury": "アーマリーチェスト",
   "source.Saddlebag": "チョコボかばん",
@@ -31,8 +29,6 @@
   "tooltip.total": "合計: {0:N0}",
   "tooltip.ilvl": "アイテムレベル: {0}",
   "updated": "読み込み: {0:g}",
-  "count": "{0:N0}件を表示中",
-  "empty": "アイテムが見つかりません。",
   "organize.intro": "以下をゲーム内でまとめると{0:N0}枠空きます。",
   "organize.none": "まとめられるアイテムはありません。",
   "organize.item": "アイテム",
@@ -59,5 +55,8 @@
   "move.open.retainer": "このリテイナーの所持品を開いてください。",
   "move.open.storeroom": "このハウスの倉庫を開いてください。",
   "settings.storeroom": "調度品の倉庫移動（試験機能）",
-  "settings.storeroom.note": "ゲーム内では未確認です。まず安価な調度品で試してください。"
+  "settings.storeroom.note": "ゲーム内では未確認です。まず安価な調度品で試してください。",
+  "panel.help": "アイテムを別のパネルへドラッグ。アイコンで表示を切り替えます。",
+  "panel.retainercount": "このリテイナーの所持数: {0:N0}",
+  "settings.saddlebag": "倉庫と一緒にチョコボかばんを開く"
 }

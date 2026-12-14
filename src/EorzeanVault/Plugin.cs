@@ -30,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windows = new("EorzeanVault");
     private readonly MainWindow mainWindow;
     private readonly Scanner scanner;
+    private readonly SaddlebagWindow saddlebag;
     private readonly VaultStore store;
 
     private ulong contentId;
@@ -44,6 +45,7 @@ public sealed class Plugin : IDalamudPlugin
         store = new VaultStore(PluginInterface.GetPluginConfigDirectory());
         Mover = new Mover(scanner, Catalog, Condition, SigScanner, Log);
 
+        saddlebag = new SaddlebagWindow(scanner, Condition);
         mainWindow = new MainWindow(this);
         windows.AddWindow(mainWindow);
         ApplyLanguage();
@@ -70,6 +72,7 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         Framework.Update -= OnUpdate;
+        Framework.RunOnFrameworkThread(() => saddlebag.Update(false));
         PluginInterface.UiBuilder.Draw -= windows.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= mainWindow.Toggle;
         PluginInterface.UiBuilder.OpenConfigUi -= mainWindow.Toggle;
@@ -120,6 +123,8 @@ public sealed class Plugin : IDalamudPlugin
 
     private void OnUpdate(IFramework framework)
     {
+        saddlebag.Update(mainWindow.IsOpen && Configuration.OpenSaddlebag && Player.IsLoaded);
+
         var now = DateTime.UtcNow;
         if (Mover.Update())
             nextScan = DateTime.MinValue; // show the result right away

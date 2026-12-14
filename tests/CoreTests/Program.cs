@@ -66,5 +66,15 @@ Check(MoveRules.PickSlot(slots[..3], wanted, 999)!.Slot == 0, "otherwise an empt
 Check(MoveRules.PickSlot(slots[1..3], wanted, 999) == null, "full destination is rejected");
 Check(MoveRules.HasLeft(wanted, wanted with { Quantity = 4 }) && MoveRules.HasLeft(wanted, wanted with { ItemId = 0 }), "partial or full move is detected");
 Check(!MoveRules.HasLeft(wanted, wanted), "unchanged slot is not a move");
+var fresh = new CharacterVault { RetainerNames = { [11] = "Momo", [22] = "Kiki" } };
+var panels = VaultLogic.Panels(fresh);
+Check(panels.Count(p => p.Source == StorageSource.RetainerInventory) == 2, "one panel per retainer before any is read");
+Check(panels.Any(p => p.Source == StorageSource.Saddlebag) && panels.All(p => p.Source != StorageSource.PremiumSaddlebag), "premium panel only for subscribers");
+fresh.HasPremiumSaddlebag = true;
+Check(VaultLogic.Panels(fresh).Any(p => p.Source == StorageSource.PremiumSaddlebag), "subscriber gets the premium panel");
+var unread = Snap(StorageSource.Saddlebag, 0, 4000);
+Check(!VaultLogic.IsTrustworthy(unread, false), "empty reading with the window closed is ignored");
+Check(VaultLogic.IsTrustworthy(unread, true), "empty reading with the window open counts");
+Check(VaultLogic.IsTrustworthy(Snap(StorageSource.Saddlebag, 0, 4000, new ItemStack(5, false, false, 1, 0)), false), "a reading with items counts");
 Directory.Delete(dir, true);
 return failures;

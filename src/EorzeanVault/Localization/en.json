@@ -13,8 +13,6 @@
   "category": "Category",
   "category.all": "All",
   "combine": "Combine identical",
-  "grid": "Grid",
-  "storage": "Storage",
   "source.Inventory": "Character inventory",
   "source.Armoury": "Armoury Chest",
   "source.Saddlebag": "Chocobo saddlebag",
@@ -31,8 +29,6 @@
   "tooltip.total": "Total: {0:N0}",
   "tooltip.ilvl": "Item level: {0}",
   "updated": "Read on {0:g}",
-  "count": "{0:N0} items shown",
-  "empty": "No items found.",
   "organize.intro": "Merge these stacks in game to free {0:N0} slots.",
   "organize.none": "Nothing to merge. All tidy.",
   "organize.item": "Item",
@@ -59,5 +55,8 @@
   "move.open.retainer": "Open this retainer's inventory.",
   "move.open.storeroom": "Open this house's storeroom.",
   "settings.storeroom": "Move decorations to the storeroom (experimental)",
-  "settings.storeroom.note": "Not yet confirmed in game. Try a cheap decoration first and check the result."
+  "settings.storeroom.note": "Not yet confirmed in game. Try a cheap decoration first and check the result.",
+  "panel.help": "Drag an item from one panel to another. Click the icons to show or hide.",
+  "panel.retainercount": "The game reports {0:N0} items on this retainer.",
+  "settings.saddlebag": "Open the saddlebag along with the vault"
 }
