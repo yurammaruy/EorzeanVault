@@ -23,13 +23,18 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
         "SalvageDialog", "ColorantColorPicker",
     ];
 
-    private readonly HashSet<string> moved = [];
+    private readonly Dictionary<string, (short X, short Y)> placed = [];
+    private DateTime menuWanted = DateTime.MinValue;
 
     /// <summary>Game windows that overlap the given screen rectangle.</summary>
     public bool Overlaps(float x, float y, float width, float height)
     {
+        var skipMenus = DateTime.UtcNow < menuWanted; // those are about to be moved aside
         foreach (var name in Popups.Append("Tryon"))
         {
+            if (skipMenus && name is "ContextMenu" or "AddonContextSub")
+                continue;
+
             var addon = Visible(name);
             if (addon == null)
                 continue;
@@ -43,7 +48,10 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
         return false;
     }
 
-    /// <summary>Slides the game's item menu off the vault window, so it is not drawn under it.</summary>
+    /// <summary>
+    /// The item menu opened from the vault always goes to the right of the vault window (or to the
+    /// left when there is no room), so the vault never draws over it.
+    /// </summary>
     public void KeepMenusAside(float x, float y, float width, float height, float screenWidth, float screenHeight)
     {
         foreach (var name in new[] { "ContextMenu", "AddonContextSub" })
@@ -51,22 +59,23 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
             var addon = Visible(name);
             if (addon == null)
             {
-                moved.Remove(name);
+                placed.Remove(name);
                 continue;
             }
 
-            if (moved.Contains(name))
+            if (DateTime.UtcNow > menuWanted || (placed.TryGetValue(name, out var at) && addon->X == at.X && addon->Y == at.Y))
                 continue;
 
-            moved.Add(name);
             var w = addon->GetScaledWidth(true);
             var h = addon->GetScaledHeight(true);
-            if (!(addon->X < x + width && addon->X + w > x && addon->Y < y + height && addon->Y + h > y))
+            var overlaps = addon->X < x + width && addon->X + w > x && addon->Y < y + height && addon->Y + h > y;
+            if (name == "AddonContextSub" && !overlaps)
                 continue;
 
             var left = x + width + 6 + w <= screenWidth ? x + width + 6 : Math.Max(0, x - w - 6);
             var top = Math.Clamp(addon->Y, 0, Math.Max(0, screenHeight - h));
             addon->SetPosition((short)left, (short)top);
+            placed[name] = ((short)left, (short)top);
         }
     }
 
@@ -83,6 +92,9 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
         var item = Slot(container, slot);
         if (item == null || item->ItemId != expectedItem)
             return false;
+
+        menuWanted = DateTime.UtcNow.AddSeconds(3);
+        placed.Remove("ContextMenu");
 
         framework.RunOnTick(
             () =>

@@ -45,6 +45,58 @@ public static class Marks
             vault.Marks[Key(itemId, hq)] = next;
     }
 
+    public static void Add(CharacterVault vault, uint itemId, bool hq, ItemMark mark)
+    {
+        var current = Of(vault, itemId, hq);
+        if ((current & mark) == 0)
+            vault.Marks[Key(itemId, hq)] = (mark & Disposal) != 0 ? (current & ~Disposal) | mark : current | mark;
+    }
+
+    /// <summary>Stacks carrying a mark, ready or not.</summary>
+    public static int Count(CharacterVault vault, ItemMark mark) =>
+        vault.Containers.Values
+            .Where(c => Reaches(c.Source, mark))
+            .Sum(c => c.Items.Count(i => (Of(vault, i.ItemId, i.Hq) & mark) != 0));
+
+    /// <summary>Marks every item that can be extracted right now.</summary>
+    public static int MarkReady(CharacterVault vault, Func<uint, bool> extractable)
+    {
+        var count = 0;
+        foreach (var item in vault.Containers.Values.Where(c => Reaches(c.Source, ItemMark.Extract)).SelectMany(c => c.Items))
+        {
+            if (item.Spiritbond < 10000 || item.Collectable || !extractable(item.ItemId)
+                || (Of(vault, item.ItemId, item.Hq) & ItemMark.Extract) != 0)
+                continue;
+
+            Add(vault, item.ItemId, item.Hq, ItemMark.Extract);
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Marks as trash, once per item, what <paramref name="isDrop"/> says is common loot. Because
+    /// each item is only auto-marked once, taking the mark off keeps it off.
+    /// </summary>
+    public static bool AutoTrash(CharacterVault vault, Func<uint, bool> isDrop)
+    {
+        var changed = false;
+        foreach (var item in vault.Containers.Values.Where(c => Reaches(c.Source, ItemMark.Trash)).SelectMany(c => c.Items))
+        {
+            var key = Key(item.ItemId, item.Hq);
+            if (vault.AutoMarked.Contains(key) || !isDrop(item.ItemId))
+                continue;
+
+            vault.AutoMarked.Add(key);
+            changed = true;
+            if ((Of(vault, item.ItemId, item.Hq) & Disposal) == 0)
+                Add(vault, item.ItemId, item.Hq, ItemMark.Trash);
+        }
+
+        return changed;
+    }
+
     /// <summary>Storage that can carry a mark: what the character has with them, never retainers.</summary>
     public static bool Actionable(StorageSource source) =>
         source is StorageSource.Inventory or StorageSource.Armoury

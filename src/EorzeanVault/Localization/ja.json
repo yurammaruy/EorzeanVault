@@ -103,5 +103,11 @@
   "bulk.open.delivery": "グランドカンパニーの高難度納品を開いてください。",
   "bulk.quest": "このキャラクターではマテリア精製が未解放です。",
   "settings.inventorykey": "Iキーでインベントリの代わりにEorzean Vaultを開く",
-  "settings.inventorykey.note": "標準のIキー用です。メニューからの表示は変わりません。"
+  "settings.inventorykey.note": "標準のIキー用です。メニューからの表示は変わりません。",
+  "bar.markready": "準備完了をマーク",
+  "bar.markready.tip": "精霊の絆100%のものをすべて精製対象にマークします。",
+  "bar.markready.done": "準備完了のアイテムをマークしました。",
+  "bar.markready.none": "新たに100%のアイテムはありません。",
+  "settings.autotrash": "一般モンスター由来の製作素材を自動でゴミにマーク",
+  "settings.autotrash.note": "推定:採集も製作もできない一般素材。各アイテムは1回だけマークされ、解除できます。確認なしには削除されません。"
 }

@@ -103,5 +103,11 @@
   "bulk.open.delivery": "Open the Grand Company Expert Delivery.",
   "bulk.quest": "Materia extraction is not unlocked on this character.",
   "settings.inventorykey": "Open Eorzean Vault when pressing I (instead of the inventory)",
-  "settings.inventorykey.note": "Works with the default key I. Opening the inventory from a menu is unchanged."
+  "settings.inventorykey.note": "Works with the default key I. Opening the inventory from a menu is unchanged.",
+  "bar.markready": "Mark ready",
+  "bar.markready.tip": "Marks everything that is already 100% spiritbonded for extraction.",
+  "bar.markready.done": "Ready items marked.",
+  "bar.markready.none": "No new item is at 100%.",
+  "settings.autotrash": "Auto-mark common monster-drop crafting materials as trash",
+  "settings.autotrash.note": "A best guess: plain materials that cannot be gathered or crafted. Each item is marked once and you can unmark it. Nothing is deleted without your confirmation."
 }

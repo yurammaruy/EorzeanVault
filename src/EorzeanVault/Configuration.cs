@@ -15,6 +15,9 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Opening the game's inventory with its key (I) opens the vault instead.</summary>
     public bool ReplaceInventoryKey { get; set; }
 
+    /// <summary>Marks plain monster-loot crafting materials as trash, once each.</summary>
+    public bool AutoTrashMaterials { get; set; }
+
     public float IconSize { get; set; } = 40f;
 
     /// <summary>Experimental: not yet confirmed in game, so it starts off.</summary>

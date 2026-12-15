@@ -586,6 +586,8 @@ public sealed unsafe class BulkRunner
                     return;
                 }
 
+                log.Debug("Materialize category {Category}: {Count} entries, {Wanted} marked", category, agent == null ? -1 : agent->ItemCount, queue.Count);
+
                 // Nothing marked in this list: look at the next one.
                 if (++category >= ExtractCategories)
                 {

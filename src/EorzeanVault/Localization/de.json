@@ -103,5 +103,11 @@
   "bulk.open.delivery": "Öffne die Expertenlieferung der Gesellschaft.",
   "bulk.quest": "Materia-Extraktion ist für diesen Charakter nicht freigeschaltet.",
   "settings.inventorykey": "Eorzean Vault mit I öffnen (statt Inventar)",
-  "settings.inventorykey.note": "Gilt für die Standardtaste I. Das Öffnen über ein Menü bleibt unverändert."
+  "settings.inventorykey.note": "Gilt für die Standardtaste I. Das Öffnen über ein Menü bleibt unverändert.",
+  "bar.markready": "Fertige markieren",
+  "bar.markready.tip": "Markiert alles mit 100 % Seelenband zur Extraktion.",
+  "bar.markready.done": "Fertige Items markiert.",
+  "bar.markready.none": "Kein neues Item bei 100 %.",
+  "settings.autotrash": "Gewöhnliche Monster-Handwerksmaterialien automatisch als Müll markieren",
+  "settings.autotrash.note": "Eine Schätzung: einfache Materialien, die man weder sammeln noch herstellen kann. Jedes Item wird einmal markiert, du kannst es entfernen. Gelöscht wird nur nach Bestätigung."
 }

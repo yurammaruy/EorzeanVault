@@ -103,5 +103,11 @@
   "bulk.open.delivery": "Ouvrez la Livraison experte de la Compagnie.",
   "bulk.quest": "L'extraction de matéria n'est pas débloquée sur ce personnage.",
   "settings.inventorykey": "Ouvrir Eorzean Vault avec I (au lieu de l'inventaire)",
-  "settings.inventorykey.note": "Fonctionne avec la touche I par défaut. L'ouverture par menu reste inchangée."
+  "settings.inventorykey.note": "Fonctionne avec la touche I par défaut. L'ouverture par menu reste inchangée.",
+  "bar.markready": "Marquer les prêts",
+  "bar.markready.tip": "Marque pour extraction tout ce qui est à 100 % de lien spirituel.",
+  "bar.markready.done": "Objets prêts marqués.",
+  "bar.markready.none": "Aucun nouvel objet à 100 %.",
+  "settings.autotrash": "Marquer automatiquement comme déchets les matériaux de monstres communs",
+  "settings.autotrash.note": "Estimation : matériaux simples ni récoltables ni fabricables. Chaque objet est marqué une fois, vous pouvez le démarquer. Rien n'est supprimé sans confirmation."
 }

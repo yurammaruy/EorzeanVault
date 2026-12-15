@@ -41,6 +41,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly InventoryKey inventoryKey;
 
     private ulong contentId;
+    private int autoRevision = -1;
     private DateTime nextScan = DateTime.MinValue;
     private DateTime? saveAt;
 
@@ -57,7 +58,7 @@ public sealed class Plugin : IDalamudPlugin
         saddlebag = new SaddlebagWindow(scanner, Condition, GameGui, AddonLifecycle);
         markMenu = new MarkMenu(ContextMenu, Catalog, () => Vault, MarkChanged);
         Fonts = new Theme(PluginInterface);
-        inventoryKey = new InventoryKey(AddonLifecycle, KeyState, GameGui, Framework, () => Configuration.ReplaceInventoryKey, () => mainWindow.Toggle());
+        inventoryKey = new InventoryKey(KeyState, GameGui, () => Configuration.ReplaceInventoryKey, () => mainWindow.Toggle());
         mainWindow = new MainWindow(this);
         offerWindow = new OfferWindow(this) { IsOpen = true };
         windows.AddWindow(mainWindow);
@@ -82,6 +83,8 @@ public sealed class Plugin : IDalamudPlugin
     internal BulkRunner Bulk { get; }
 
     internal Theme Fonts { get; }
+
+    internal void MarksChanged() => MarkChanged();
 
     internal void ToggleMark(uint itemId, bool hq, ItemMark mark)
     {
@@ -109,7 +112,6 @@ public sealed class Plugin : IDalamudPlugin
     {
         Framework.Update -= OnUpdate;
         markMenu.Dispose();
-        inventoryKey.Dispose();
         Framework.RunOnFrameworkThread(() =>
         {
             Bulk.Reset();
@@ -124,6 +126,9 @@ public sealed class Plugin : IDalamudPlugin
         Fonts.Dispose();
         Flush();
     }
+
+    /// <summary>Looks again for loot to auto-mark, for instance after the option is switched on.</summary>
+    internal void RecheckAuto() => autoRevision = -1;
 
     internal void SaveConfig() => PluginInterface.SavePluginConfig(Configuration);
 
@@ -174,6 +179,7 @@ public sealed class Plugin : IDalamudPlugin
 
         var now = DateTime.UtcNow;
         Bulk.Update();
+        inventoryKey.Update();
         var rect = mainWindow.Rect;
         if (mainWindow.IsOpen)
         {
@@ -202,6 +208,13 @@ public sealed class Plugin : IDalamudPlugin
 
         if (Vault != null && scanner.Scan(Vault))
             MarkChanged();
+
+        if (Vault != null && Configuration.AutoTrashMaterials && autoRevision != Revision)
+        {
+            autoRevision = Revision;
+            if (Marks.AutoTrash(Vault, Catalog.IsCommonDrop))
+                MarkChanged();
+        }
 
         if (saveAt <= now)
             Flush();

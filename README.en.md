@@ -14,7 +14,6 @@ All your FFXIV storage in one vault.
 - Opens the game's saddlebag, hidden, along with the vault (can be turned off)
 - Search, filter by category and storage, sorting
 - Shows where each item is and how many you own
-- **Organize** tab: which stacks to merge to free slots
 - Interface in Portuguese (default), English, Japanese, German and French
 
 > Eorzean Vault does **not** raise the game's storage limit. It links your inventories: see everything together and move items between them.

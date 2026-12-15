@@ -14,7 +14,6 @@ Todos os seus inventários do FFXIV em um único cofre.
 - Abre o saddlebag do jogo escondido junto com o Vault (pode desativar)
 - Pesquisa, filtro por categoria e por armazenamento, ordenação
 - Mostra onde cada item está e quanto você tem no total
-- Aba **Organizar**: indica quais pilhas juntar para liberar espaços
 - Interface em português (padrão), inglês, japonês, alemão e francês
 
 > O Eorzean Vault **não aumenta** o limite de espaço do jogo. Ele interliga os seus inventários: você vê tudo junto e move itens entre eles.

@@ -43,6 +43,9 @@ public sealed class CharacterVault
 
     public bool HasPremiumSaddlebag { get; set; }
 
+    /// <summary>Items already auto-marked as trash once, so unmarking one sticks.</summary>
+    public HashSet<string> AutoMarked { get; set; } = [];
+
     /// <summary>What the player wants done with an item, keyed by <see cref="Marks.Key"/>.</summary>
     public Dictionary<string, ItemMark> Marks { get; set; } = [];
 

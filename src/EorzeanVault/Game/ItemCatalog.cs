@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Dalamud.Game;
 using Dalamud.Plugin.Services;
 using EorzeanVault.Core;
@@ -30,6 +31,35 @@ public sealed class ItemCatalog(IDataManager data)
             (int)row.StackSize,
             ArmouryContainer(row),
             furnishings.GetValueOrDefault(itemId, FurnishingKind.None));
+    }
+
+    private static readonly HashSet<string> LootCategories =
+        ["Stone", "Metal", "Lumber", "Cloth", "Leather", "Bone", "Reagent"];
+
+    private readonly Dictionary<uint, bool> drops = [];
+    private HashSet<uint>? gathered;
+    private HashSet<uint>? crafted;
+
+    /// <summary>
+    /// Plain crafting materials that cannot be gathered or crafted, which is what monster loot is.
+    /// The game files have no drop table, so this is a best guess.
+    /// </summary>
+    public bool IsCommonDrop(uint itemId) =>
+        drops.TryGetValue(itemId, out var known) ? known : drops[itemId] = LoadDrop(itemId);
+
+    private bool LoadDrop(uint itemId)
+    {
+        if (!data.GetExcelSheet<Item>().TryGetRow(itemId, out var row) || row.Rarity != 1)
+            return false;
+
+        var category = data.GetExcelSheet<ItemUICategory>(ClientLanguage.English)
+            .TryGetRow(row.ItemUICategory.RowId, out var c) ? c.Name.ExtractText() : string.Empty;
+        if (!LootCategories.Contains(category))
+            return false;
+
+        gathered ??= data.GetExcelSheet<GatheringItem>().Select(g => g.Item.RowId).ToHashSet();
+        crafted ??= data.GetExcelSheet<Recipe>().Select(r => r.ItemResult.RowId).ToHashSet();
+        return !gathered.Contains(itemId) && !crafted.Contains(itemId);
     }
 
     private readonly Dictionary<uint, ItemRules> rules = [];

@@ -103,5 +103,11 @@
   "bulk.open.delivery": "Abra a Entrega Especializada da Grand Company.",
   "bulk.quest": "Extração de matéria ainda não liberada neste personagem.",
   "settings.inventorykey": "Abrir o Eorzean Vault ao apertar I (em vez do inventário)",
-  "settings.inventorykey.note": "Vale para a tecla padrão I. Abrir o inventário por menu continua normal."
+  "settings.inventorykey.note": "Vale para a tecla padrão I. Abrir o inventário por menu continua normal.",
+  "bar.markready": "Marcar prontos",
+  "bar.markready.tip": "Marca para extração tudo que já está com 100% de spiritbond.",
+  "bar.markready.done": "Itens prontos marcados.",
+  "bar.markready.none": "Nenhum item novo está em 100%.",
+  "settings.autotrash": "Marcar automaticamente como lixo materiais de craft de monstros comuns",
+  "settings.autotrash.note": "Estimativa: materiais comuns que não se coleta nem se fabrica. Cada item é marcado uma vez; você pode desmarcar. Nada é excluído sem a sua confirmação."
 }

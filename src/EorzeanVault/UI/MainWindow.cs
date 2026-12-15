@@ -45,7 +45,7 @@ public sealed class MainWindow : Window
     private VaultEntry? menuEntry;
     private bool openMenu;
     private List<(uint Id, string Name)> categories = [];
-    private List<MergeSuggestion> merges = [];
+    private int extractMarked;
 
     public MainWindow(Plugin plugin)
         : base(
@@ -54,7 +54,9 @@ public sealed class MainWindow : Window
             | ImGuiWindowFlags.NoBackground)
     {
         this.plugin = plugin;
-        Size = new Vector2(1180, 720);
+        Size = new Vector2(860, 780);
+        Position = new Vector2(0, 0);
+        PositionCondition = ImGuiCond.FirstUseEver;
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(640, 420) };
     }
@@ -114,12 +116,6 @@ public sealed class MainWindow : Window
         {
             if (tab)
                 DrawVault(true);
-        }
-
-        using (var tab = ImRaii.TabItem($"{Loc.T("tab.organize")}###organize"))
-        {
-            if (tab)
-                DrawOrganize();
         }
 
         using (var tab = ImRaii.TabItem($"{Loc.T("tab.settings")}###settings"))
@@ -234,9 +230,7 @@ public sealed class MainWindow : Window
         sellCount = plugin.Targets(ItemMark.Sell).Count;
         sealsCount = plugin.Targets(ItemMark.Seals).Count;
 
-        merges = VaultLogic.FindMerges(
-            VaultLogic.Build(vault, _ => true, true),
-            id => Catalog.Get(id).StackSize);
+        extractMarked = Marks.Count(vault, ItemMark.Extract);
     }
 
     private void DrawVault(bool remote)
@@ -303,10 +297,20 @@ public sealed class MainWindow : Window
             Tooltip(Loc.T("bar.trash.tip"));
 
             ImGui.SameLine();
-            if (ImGui.Button($"{Loc.T("bar.extract")} ({extractTargets.Count})"))
+            if (ImGui.Button($"{Loc.T("bar.extract")} ({extractTargets.Count}/{extractMarked})"))
                 askConfirm = ItemMark.Extract;
             Tooltip(Loc.T("bar.extract.tip"));
         }
+
+        ImGui.SameLine();
+        if (ImGui.Button(Loc.T("bar.markready")) && plugin.Vault is { } v)
+        {
+            var added = Marks.MarkReady(v, id => Catalog.Rules(id).Extractable);
+            plugin.MarksChanged();
+            plugin.Mover.Reject(added == 0 ? "bar.markready.none" : "bar.markready.done");
+        }
+
+        Tooltip(Loc.T("bar.markready.tip"));
 
         ImGui.SameLine();
         ImGui.TextDisabled(Loc.T("bar.pending", sellCount, sealsCount));
@@ -829,48 +833,6 @@ public sealed class MainWindow : Window
         }
     }
 
-    private void DrawOrganize()
-    {
-        var vault = plugin.Vault;
-        if (vault == null)
-        {
-            ImGui.TextWrapped(Loc.T("login"));
-            return;
-        }
-
-        Rebuild(vault);
-
-        if (merges.Count == 0)
-        {
-            ImGui.TextWrapped(Loc.T("organize.none"));
-            return;
-        }
-
-        ImGui.TextWrapped(Loc.T("organize.intro", merges.Sum(m => m.FreedSlots)));
-
-        using var table = ImRaii.Table("##merges", 3, ImGuiTableFlags.RowBg | ImGuiTableFlags.Borders | ImGuiTableFlags.ScrollY);
-        if (!table)
-            return;
-
-        ImGui.TableSetupColumn(Loc.T("organize.item"), ImGuiTableColumnFlags.WidthStretch, 2);
-        ImGui.TableSetupColumn(Loc.T("organize.stacks"), ImGuiTableColumnFlags.WidthStretch, 0.7f);
-        ImGui.TableSetupColumn(Loc.T("organize.where"), ImGuiTableColumnFlags.WidthStretch, 2.5f);
-        ImGui.TableHeadersRow();
-
-        foreach (var merge in merges)
-        {
-            var info = Catalog.Get(merge.Entry.ItemId);
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.TextWrapped(DisplayName(info, merge.Entry.Hq));
-            ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{merge.CurrentStacks} → {merge.NeededStacks}");
-            ImGui.TableNextColumn();
-            foreach (var line in Where(vault, merge.Entry))
-                ImGui.TextWrapped(line);
-        }
-    }
-
     private void DrawSettings()
     {
         var current = Loc.Languages.FirstOrDefault(l => l.Code == Config.Language).Name ?? Config.Language;
@@ -896,6 +858,16 @@ public sealed class MainWindow : Window
         }
 
         ImGui.TextDisabled(Loc.T("settings.inventorykey.note"));
+
+        var autoTrash = Config.AutoTrashMaterials;
+        if (ImGui.Checkbox(Loc.T("settings.autotrash"), ref autoTrash))
+        {
+            Config.AutoTrashMaterials = autoTrash;
+            plugin.SaveConfig();
+            plugin.RecheckAuto();
+        }
+
+        ImGui.TextDisabled(Loc.T("settings.autotrash.note"));
 
         var openSaddlebag = Config.OpenSaddlebag;
         if (ImGui.Checkbox(Loc.T("settings.saddlebag"), ref openSaddlebag))
