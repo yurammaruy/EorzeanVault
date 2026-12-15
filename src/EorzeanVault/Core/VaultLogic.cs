@@ -20,6 +20,14 @@ public sealed record Panel(StorageSource Source, ulong OwnerId);
 
 public static class VaultLogic
 {
+    /// <summary>Storage the game only opens at a summoning bell or a house.</summary>
+    public static bool IsRemote(StorageSource source) =>
+        source is StorageSource.RetainerInventory or StorageSource.RetainerEquipment or StorageSource.Storeroom;
+
+    /// <summary>The second tab also shows the bags, to drag items to and from them.</summary>
+    public static bool ShownInTab(StorageSource source, bool remoteTab) =>
+        remoteTab ? IsRemote(source) || source == StorageSource.Inventory : !IsRemote(source);
+
     /// <summary>
     /// Every storage the character has, read or not: one panel each, and one per retainer and house.
     /// </summary>
@@ -28,8 +36,11 @@ public static class VaultLogic
         var panels = new List<Panel>();
         foreach (var source in Enum.GetValues<StorageSource>())
         {
+            if (source == StorageSource.RetainerEquipment)
+                continue;
+
             var owners = vault.Containers.Values.Where(c => c.Source == source).Select(c => c.OwnerId);
-            if (source is StorageSource.RetainerInventory or StorageSource.RetainerEquipment)
+            if (source == StorageSource.RetainerInventory)
                 owners = owners.Concat(vault.RetainerNames.Keys);
 
             var list = owners.Distinct().Order().ToList();

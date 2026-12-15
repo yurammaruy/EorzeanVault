@@ -76,5 +76,18 @@ var unread = Snap(StorageSource.Saddlebag, 0, 4000);
 Check(!VaultLogic.IsTrustworthy(unread, false), "empty reading with the window closed is ignored");
 Check(VaultLogic.IsTrustworthy(unread, true), "empty reading with the window open counts");
 Check(VaultLogic.IsTrustworthy(Snap(StorageSource.Saddlebag, 0, 4000, new ItemStack(5, false, false, 1, 0)), false), "a reading with items counts");
+var old = new CharacterVault { RetainerNames = { [11] = "Momo" } };
+VaultLogic.Apply(old, Snap(StorageSource.RetainerEquipment, 11, 11000, new ItemStack(9, false, false, 1, 0)));
+VaultLogic.Apply(old, Snap(StorageSource.Storeroom, 77, 27001, new ItemStack(8, false, false, 1, 0)));
+var oldStore = new VaultStore(dir);
+oldStore.Save(4, old);
+var cleaned = oldStore.Load(4);
+Check(cleaned.Containers.Values.Single().Source == StorageSource.Storeroom, "saved retainer gear is dropped, the rest stays");
+Check(VaultLogic.Panels(cleaned).All(p => p.Source != StorageSource.RetainerEquipment), "no retainer gear panel");
+var all = Enum.GetValues<StorageSource>();
+Check(all.Where(s => VaultLogic.ShownInTab(s, false)).SequenceEqual(
+    [StorageSource.Inventory, StorageSource.Armoury, StorageSource.Saddlebag, StorageSource.PremiumSaddlebag]), "main tab only has what opens anywhere");
+Check(VaultLogic.ShownInTab(StorageSource.Inventory, true) && VaultLogic.ShownInTab(StorageSource.Storeroom, true)
+    && !VaultLogic.ShownInTab(StorageSource.Saddlebag, true), "second tab has bags, retainers and storeroom");
 Directory.Delete(dir, true);
 return failures;

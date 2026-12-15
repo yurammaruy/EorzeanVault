@@ -18,13 +18,11 @@
   "source.Saddlebag": "Chocobo saddlebag",
   "source.PremiumSaddlebag": "Premium saddlebag",
   "source.RetainerInventory": "Retainer inventory",
-  "source.RetainerEquipment": "Retainer equipment",
   "source.Storeroom": "Housing storeroom",
   "never": "not read yet",
   "hint.Saddlebag": "Open the saddlebag once.",
   "hint.PremiumSaddlebag": "Requires the subscription; open the saddlebag once.",
   "hint.RetainerInventory": "Summon each retainer and open its inventory.",
-  "hint.RetainerEquipment": "Summon the retainer and open its gear.",
   "hint.Storeroom": "At your house, open the storeroom.",
   "tooltip.total": "Total: {0:N0}",
   "tooltip.ilvl": "Item level: {0}",
@@ -58,5 +56,7 @@
   "settings.storeroom.note": "Not yet confirmed in game. Try a cheap decoration first and check the result.",
   "panel.help": "Drag an item from one panel to another. Click the icons to show or hide.",
   "panel.retainercount": "The game reports {0:N0} items on this retainer.",
-  "settings.saddlebag": "Open the saddlebag along with the vault"
+  "settings.saddlebag": "Open the saddlebag, hidden, along with the vault",
+  "tab.remote": "Retainers and house",
+  "panel.help.remote": "Summon the retainer or open the storeroom at the house to drag items."
 }

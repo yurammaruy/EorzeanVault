@@ -10,7 +10,8 @@ Alle deine FFXIV-Lager in einem Tresor.
 
 - Ein Feld pro Lager mit eigenem Symbol, alle gleichzeitig sichtbar
 - Gegenstände zum Verschieben von Feld zu Feld **ziehen**
-- Öffnet die Satteltasche zusammen mit dem Tresor (abschaltbar)
+- Haupt-Tab mit allem, was überall öffnet; Gehilfen und Lager in einem zweiten Tab
+- Öffnet die Satteltasche unsichtbar mit dem Tresor (abschaltbar)
 - Suche, Filter nach Kategorie und Lager, Sortierung
 - Zeigt, wo jeder Gegenstand liegt und wie viele du besitzt
 - Tab **Ordnen**: welche Stapel du zusammenlegen kannst, um Platz zu schaffen
@@ -27,7 +28,6 @@ Alle deine FFXIV-Lager in einem Tresor.
 | Satteltasche | Beim Öffnen der Satteltasche |
 | Premium-Satteltasche | Mit Abo, beim Öffnen |
 | Gehilfen-Inventar | Beim Öffnen jedes Gehilfen-Inventars |
-| Gehilfen-Ausrüstung | Beim Öffnen jeder Gehilfen-Ausrüstung |
 | Wohnungslager | Beim Öffnen des Lagers im Haus |
 
 Gelesene Daten werden auf deinem Computer gespeichert und bleiben sichtbar, auch wenn Gehilfe oder Haus geschlossen sind.
@@ -44,7 +44,7 @@ Klicke einen Gegenstand an und wähle Stapel und Ziel. Jeder Klick verschiebt **
 | Gehilfe | Inventar (Ausrüstung kann im Arsenal landen) |
 | Wohnungslager | Inventar |
 
-Satteltasche, Gehilfe oder Lager müssen im Spiel geöffnet sein. Gehilfen-Ausrüstung wird nur angezeigt. Das Wohnungslager nimmt nur Einrichtung, ist **experimentell** und anfangs deaktiviert.
+Satteltasche, Gehilfe oder Lager müssen im Spiel geöffnet sein. Das Wohnungslager nimmt nur Einrichtung, ist **experimentell** und anfangs deaktiviert.
 
 ## Installation
 

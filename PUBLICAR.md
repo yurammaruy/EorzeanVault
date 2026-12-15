@@ -10,6 +10,11 @@
 
 ## Primeiro teste no jogo
 
+- [ ] Ao abrir o `/evault`, a janela do saddlebag não aparece, mas o painel se preenche
+- [ ] Arrastar um item para o saddlebag funciona com ele escondido
+- [ ] Depois de fechar o Vault, abrir o saddlebag pelo jogo mostra a janela normalmente
+- [ ] Ao chamar um retainer com o Vault aberto, a aba "Retainers e casa" vem para a frente
+
 - [ ] Os painéis aparecem com os ícones; o saddlebag do jogo abre junto e o painel dele se preenche
 - [ ] Arrastar um item do inventário para o saddlebag e de volta
 - [ ] Fechar o Vault fecha o saddlebag que ele abriu

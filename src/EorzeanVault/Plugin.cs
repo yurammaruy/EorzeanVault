@@ -45,7 +45,7 @@ public sealed class Plugin : IDalamudPlugin
         store = new VaultStore(PluginInterface.GetPluginConfigDirectory());
         Mover = new Mover(scanner, Catalog, Condition, SigScanner, Log);
 
-        saddlebag = new SaddlebagWindow(scanner, Condition);
+        saddlebag = new SaddlebagWindow(scanner, Condition, GameGui);
         mainWindow = new MainWindow(this);
         windows.AddWindow(mainWindow);
         ApplyLanguage();
@@ -62,6 +62,9 @@ public sealed class Plugin : IDalamudPlugin
     internal ItemCatalog Catalog { get; }
 
     internal Mover Mover { get; }
+
+    /// <summary>Retainer whose window is open right now, or null.</summary>
+    internal ulong? ActiveRetainer => scanner.ActiveRetainer();
 
     /// <summary>Vault of the logged-in character, or null.</summary>
     internal CharacterVault? Vault { get; private set; }

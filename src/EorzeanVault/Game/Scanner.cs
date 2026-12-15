@@ -39,8 +39,6 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         InventoryType.RetainerPage7,
     ];
 
-    private static readonly InventoryType[] RetainerGear = [InventoryType.RetainerEquippedItems];
-
     internal static readonly InventoryType[] IndoorStoreroom =
     [
         InventoryType.HousingInteriorStoreroom1, InventoryType.HousingInteriorStoreroom2,
@@ -57,7 +55,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
     ];
 
     internal static readonly string[] RetainerWindows =
-        ["InventoryRetainer", "InventoryRetainerLarge", "RetainerCharacter"];
+        ["InventoryRetainer", "InventoryRetainerLarge"];
 
     private int saddlebagSeen;
 
@@ -167,7 +165,6 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         }
 
         changed |= Read(vault, StorageSource.RetainerInventory, id, RetainerPages, true);
-        changed |= Read(vault, StorageSource.RetainerEquipment, id, RetainerGear, true);
         return changed;
     }
 

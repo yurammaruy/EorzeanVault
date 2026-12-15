@@ -10,7 +10,8 @@ Tous vos stockages FFXIV dans un seul coffre.
 
 - Un panneau par stockage, avec son icône, tous visibles en même temps
 - **Glissez** un objet d'un panneau à l'autre pour le transférer
-- Ouvre la sacoche avec le coffre (désactivable)
+- Onglet principal pour ce qui s'ouvre partout ; servants et réserve dans un second onglet
+- Ouvre la sacoche, masquée, avec le coffre (désactivable)
 - Recherche, filtres par catégorie et stockage, tri
 - Indique où se trouve chaque objet et combien vous en avez
 - Onglet **Ranger** : les piles à fusionner pour libérer des emplacements
@@ -27,7 +28,6 @@ Tous vos stockages FFXIV dans un seul coffre.
 | Sacoche de chocobo | À l'ouverture de la sacoche |
 | Sacoche premium | Avec l'abonnement, à l'ouverture |
 | Inventaire du servant | À l'ouverture de l'inventaire de chaque servant |
-| Équipement du servant | À l'ouverture de l'équipement de chaque servant |
 | Réserve du logement | À l'ouverture de la réserve chez vous |
 
 Les données lues sont enregistrées sur votre ordinateur et restent visibles après fermeture.
@@ -44,7 +44,7 @@ Cliquez sur un objet, choisissez la pile et la destination. Chaque clic déplace
 | Servant | Inventaire (l'équipement peut aller à l'Arsenal) |
 | Réserve | Inventaire |
 
-La sacoche, le servant ou la réserve doivent être ouverts en jeu. L'équipement du servant est en lecture seule. La réserve n'accepte que les meubles, est **expérimentale** et désactivée au départ.
+La sacoche, le servant ou la réserve doivent être ouverts en jeu. La réserve n'accepte que les meubles, est **expérimentale** et désactivée au départ.
 
 ## Installation
 

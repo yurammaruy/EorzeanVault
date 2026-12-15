@@ -18,13 +18,11 @@
   "source.Saddlebag": "チョコボかばん",
   "source.PremiumSaddlebag": "プレミアムチョコボかばん",
   "source.RetainerInventory": "リテイナー所持品",
-  "source.RetainerEquipment": "リテイナー装備",
   "source.Storeroom": "ハウジング倉庫",
   "never": "未読み込み",
   "hint.Saddlebag": "チョコボかばんを一度開いてください。",
   "hint.PremiumSaddlebag": "サービス加入が必要です。かばんを一度開いてください。",
   "hint.RetainerInventory": "各リテイナーを呼び出して所持品を開いてください。",
-  "hint.RetainerEquipment": "リテイナーを呼び出して装備画面を開いてください。",
   "hint.Storeroom": "ハウスで倉庫を開いてください。",
   "tooltip.total": "合計: {0:N0}",
   "tooltip.ilvl": "アイテムレベル: {0}",
@@ -58,5 +56,7 @@
   "settings.storeroom.note": "ゲーム内では未確認です。まず安価な調度品で試してください。",
   "panel.help": "アイテムを別のパネルへドラッグ。アイコンで表示を切り替えます。",
   "panel.retainercount": "このリテイナーの所持数: {0:N0}",
-  "settings.saddlebag": "倉庫と一緒にチョコボかばんを開く"
+  "settings.saddlebag": "倉庫と一緒にチョコボかばんを非表示で開く",
+  "tab.remote": "リテイナーとハウス",
+  "panel.help.remote": "リテイナーを呼ぶか、ハウスで倉庫を開くと移動できます。"
 }

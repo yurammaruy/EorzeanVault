@@ -18,13 +18,11 @@
   "source.Saddlebag": "Sacoche de chocobo",
   "source.PremiumSaddlebag": "Sacoche premium",
   "source.RetainerInventory": "Inventaire du servant",
-  "source.RetainerEquipment": "Équipement du servant",
   "source.Storeroom": "Réserve du logement",
   "never": "pas encore lu",
   "hint.Saddlebag": "Ouvrez la sacoche une fois.",
   "hint.PremiumSaddlebag": "Nécessite l'abonnement ; ouvrez la sacoche une fois.",
   "hint.RetainerInventory": "Appelez chaque servant et ouvrez son inventaire.",
-  "hint.RetainerEquipment": "Appelez le servant et ouvrez son équipement.",
   "hint.Storeroom": "Chez vous, ouvrez la réserve.",
   "tooltip.total": "Total : {0:N0}",
   "tooltip.ilvl": "Niveau d'objet : {0}",
@@ -58,5 +56,7 @@
   "settings.storeroom.note": "Pas encore confirmé en jeu. Essayez d'abord avec un meuble peu coûteux.",
   "panel.help": "Glissez un objet d'un panneau à l'autre. Cliquez les icônes pour afficher ou masquer.",
   "panel.retainercount": "Le jeu indique {0:N0} objets sur ce servant.",
-  "settings.saddlebag": "Ouvrir la sacoche avec le coffre"
+  "settings.saddlebag": "Ouvrir la sacoche, masquée, avec le coffre",
+  "tab.remote": "Servants et logement",
+  "panel.help.remote": "Appelez le servant ou ouvrez la réserve chez vous pour glisser des objets."
 }

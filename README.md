@@ -10,7 +10,8 @@ Todos os seus inventários do FFXIV em um único cofre.
 
 - Um painel para cada armazenamento, com ícone próprio, todos visíveis ao mesmo tempo
 - **Arraste** um item de um painel para outro para transferir
-- Abre o saddlebag do jogo junto com o Vault (pode desativar)
+- Aba principal com o que abre em qualquer lugar; retainers e Storeroom em uma segunda aba
+- Abre o saddlebag do jogo escondido junto com o Vault (pode desativar)
 - Pesquisa, filtro por categoria e por armazenamento, ordenação
 - Mostra onde cada item está e quanto você tem no total
 - Aba **Organizar**: indica quais pilhas juntar para liberar espaços
@@ -27,7 +28,6 @@ Todos os seus inventários do FFXIV em um único cofre.
 | Chocobo Saddlebag | Ao abrir o saddlebag |
 | Premium Saddlebag | Com a assinatura, ao abrir o saddlebag |
 | Inventário do retainer | Ao abrir o inventário de cada retainer |
-| Equipamento do retainer | Ao abrir o equipamento de cada retainer |
 | Housing Storeroom | Ao abrir o Storeroom na casa |
 
 O que já foi lido fica salvo no seu computador, então continua visível com o retainer ou a casa fechados.
@@ -44,7 +44,7 @@ Clique em um item, escolha a pilha e o destino. Cada clique move **uma pilha**; 
 | Retainer | Inventário (o jogo pode enviar equipamento para a Armoury) |
 | Storeroom | Inventário |
 
-Saddlebag, retainer e Storeroom precisam estar abertos no jogo. O equipamento do retainer é só para consulta. O Storeroom aceita apenas decorações, é **experimental** e vem desligado (ative nas configurações).
+Saddlebag, retainer e Storeroom precisam estar abertos no jogo. O Storeroom aceita apenas decorações, é **experimental** e vem desligado (ative nas configurações).
 
 ## Instalação
 

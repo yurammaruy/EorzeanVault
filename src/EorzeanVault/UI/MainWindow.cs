@@ -26,6 +26,8 @@ public sealed class MainWindow : Window
     private uint category;
     private Sort sort = Sort.Name;
     private bool selectVaultTab;
+    private bool remoteTab;
+    private ulong? seenRetainer;
 
     private int builtRevision = -1;
     private bool dirty = true;
@@ -68,10 +70,23 @@ public sealed class MainWindow : Window
         var vaultFlags = selectVaultTab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
         selectVaultTab = false;
 
+        // Calling a retainer brings the second tab to the front, once.
+        var retainer = plugin.ActiveRetainer;
+        var remoteFlags = retainer != null && retainer != seenRetainer
+            ? ImGuiTabItemFlags.SetSelected
+            : ImGuiTabItemFlags.None;
+        seenRetainer = retainer;
+
         using (var tab = ImRaii.TabItem($"{Loc.T("tab.vault")}###vault", vaultFlags))
         {
             if (tab)
-                DrawVault();
+                DrawVault(false);
+        }
+
+        using (var tab = ImRaii.TabItem($"{Loc.T("tab.remote")}###remote", remoteFlags))
+        {
+            if (tab)
+                DrawVault(true);
         }
 
         using (var tab = ImRaii.TabItem($"{Loc.T("tab.organize")}###organize"))
@@ -136,8 +151,9 @@ public sealed class MainWindow : Window
             id => Catalog.Get(id).StackSize);
     }
 
-    private void DrawVault()
+    private void DrawVault(bool remote)
     {
+        remoteTab = remote;
         var vault = plugin.Vault;
         if (vault == null)
         {
@@ -155,7 +171,7 @@ public sealed class MainWindow : Window
         }
         else
         {
-            ImGui.TextDisabled(Loc.T("panel.help"));
+            ImGui.TextDisabled(Loc.T(remoteTab ? "panel.help.remote" : "panel.help"));
         }
 
         using (var area = ImRaii.Child("##panels", Vector2.Zero))
@@ -172,7 +188,12 @@ public sealed class MainWindow : Window
 
     private void DrawPanels(CharacterVault vault)
     {
-        var shown = panels.Where(p => !hidden.Contains(p.Source)).ToList();
+        // Bags first, then whichever retainer is open.
+        var shown = panels
+            .Where(p => VaultLogic.ShownInTab(p.Source, remoteTab) && !hidden.Contains(p.Source))
+            .OrderBy(p => p.Source != StorageSource.Inventory)
+            .ThenBy(p => p.OwnerId != plugin.ActiveRetainer)
+            .ToList();
         if (shown.Count == 0)
             return;
 
@@ -255,7 +276,10 @@ public sealed class MainWindow : Window
     private void DrawToolbar()
     {
         var button = new Vector2(30 * ImGuiHelpers.GlobalScale);
-        foreach (var source in panels.Select(p => p.Source).Distinct().ToList())
+        foreach (var source in panels.Select(p => p.Source)
+                     .Where(s => VaultLogic.ShownInTab(s, remoteTab))
+                     .Distinct()
+                     .ToList())
         {
             var visible = !hidden.Contains(source);
             ImGui.Image(
@@ -607,12 +631,12 @@ public sealed class MainWindow : Window
     private static string SourceName(CharacterVault vault, StorageSource source, ulong owner)
     {
         var name = Loc.T($"source.{source}");
-        if (source is StorageSource.RetainerInventory or StorageSource.RetainerEquipment
+        if (source == StorageSource.RetainerInventory
             && vault.RetainerNames.TryGetValue(owner, out var retainer))
             return $"{name} ({retainer})";
 
         // Tells apart a personal house from an FC house.
-        return source == StorageSource.Storeroom ? $"{name} #{owner % 10000}" : name;
+        return source == StorageSource.Storeroom && owner != 0 ? $"{name} #{owner % 10000}" : name;
     }
 
     private static string DisplayName(ItemInfo info, bool hq) => hq ? $"{info.Name} (HQ)" : info.Name;

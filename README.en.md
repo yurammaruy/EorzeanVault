@@ -10,7 +10,8 @@ All your FFXIV storage in one vault.
 
 - One panel per storage, each with its own icon, all visible at once
 - **Drag** an item from one panel to another to transfer it
-- Opens the game's saddlebag along with the vault (can be turned off)
+- Main tab with what opens anywhere; retainers and storeroom on a second tab
+- Opens the game's saddlebag, hidden, along with the vault (can be turned off)
 - Search, filter by category and storage, sorting
 - Shows where each item is and how many you own
 - **Organize** tab: which stacks to merge to free slots
@@ -27,7 +28,6 @@ All your FFXIV storage in one vault.
 | Chocobo saddlebag | When you open the saddlebag |
 | Premium saddlebag | With the subscription, when you open it |
 | Retainer inventory | When you open each retainer's inventory |
-| Retainer equipment | When you open each retainer's gear |
 | Housing storeroom | When you open the storeroom at the house |
 
 Whatever has been read is saved on your computer, so it stays visible after the retainer or house is closed.
@@ -44,7 +44,7 @@ Click an item, pick the stack and the destination. Each click moves **one stack*
 | Retainer | Inventory (the game may send gear to the Armoury) |
 | Storeroom | Inventory |
 
-The saddlebag, retainer or storeroom must be open in game. Retainer equipment is view only. The storeroom takes decorations only, is **experimental** and starts off (enable it in settings).
+The saddlebag, retainer or storeroom must be open in game. The storeroom takes decorations only, is **experimental** and starts off (enable it in settings).
 
 ## Installation
 

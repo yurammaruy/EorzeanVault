@@ -18,13 +18,11 @@
   "source.Saddlebag": "Satteltasche",
   "source.PremiumSaddlebag": "Premium-Satteltasche",
   "source.RetainerInventory": "Gehilfen-Inventar",
-  "source.RetainerEquipment": "Gehilfen-Ausrüstung",
   "source.Storeroom": "Wohnungslager",
   "never": "noch nicht gelesen",
   "hint.Saddlebag": "Öffne die Satteltasche einmal.",
   "hint.PremiumSaddlebag": "Benötigt das Abo; öffne die Satteltasche einmal.",
   "hint.RetainerInventory": "Rufe jeden Gehilfen und öffne sein Inventar.",
-  "hint.RetainerEquipment": "Rufe den Gehilfen und öffne seine Ausrüstung.",
   "hint.Storeroom": "Öffne das Lager in deinem Haus.",
   "tooltip.total": "Gesamt: {0:N0}",
   "tooltip.ilvl": "Gegenstandsstufe: {0}",
@@ -58,5 +56,7 @@
   "settings.storeroom.note": "Noch nicht im Spiel bestätigt. Teste zuerst mit einem günstigen Möbelstück.",
   "panel.help": "Ziehe Gegenstände zwischen den Feldern. Symbole anklicken zum Ein-/Ausblenden.",
   "panel.retainercount": "Laut Spiel hat dieser Gehilfe {0:N0} Gegenstände.",
-  "settings.saddlebag": "Satteltasche zusammen mit dem Tresor öffnen"
+  "settings.saddlebag": "Satteltasche unsichtbar mit dem Tresor öffnen",
+  "tab.remote": "Gehilfen und Haus",
+  "panel.help.remote": "Rufe den Gehilfen oder öffne das Lager im Haus, um Gegenstände zu ziehen."
 }

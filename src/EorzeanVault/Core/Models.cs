@@ -10,7 +10,7 @@ public enum StorageSource
     Saddlebag,
     PremiumSaddlebag,
     RetainerInventory,
-    RetainerEquipment,
+    RetainerEquipment, // no longer used; kept so saved data keeps its numbering
     Storeroom,
 }
 

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 
 namespace EorzeanVault.Core;
@@ -19,7 +20,17 @@ public sealed class VaultStore(string directory)
 
         try
         {
-            return JsonSerializer.Deserialize<CharacterVault>(File.ReadAllText(path), Options) ?? new CharacterVault();
+            var vault = JsonSerializer.Deserialize<CharacterVault>(File.ReadAllText(path), Options) ?? new CharacterVault();
+
+            // Retainer gear is not handled any more; drop what older versions saved.
+            var gear = vault.Containers
+                .Where(p => p.Value.Source == StorageSource.RetainerEquipment)
+                .Select(p => p.Key)
+                .ToList();
+            foreach (var key in gear)
+                vault.Containers.Remove(key);
+
+            return vault;
         }
         catch (JsonException)
         {
