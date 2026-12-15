@@ -28,6 +28,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ISigScanner SigScanner { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
+    [PluginService] internal static IKeyState KeyState { get; private set; } = null!;
     [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
 
     private readonly WindowSystem windows = new("EorzeanVault");
@@ -37,6 +38,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly VaultStore store;
     private readonly MarkMenu markMenu;
     private readonly OfferWindow offerWindow;
+    private readonly InventoryKey inventoryKey;
 
     private ulong contentId;
     private DateTime nextScan = DateTime.MinValue;
@@ -55,6 +57,7 @@ public sealed class Plugin : IDalamudPlugin
         saddlebag = new SaddlebagWindow(scanner, Condition, GameGui, AddonLifecycle);
         markMenu = new MarkMenu(ContextMenu, Catalog, () => Vault, MarkChanged);
         Fonts = new Theme(PluginInterface);
+        inventoryKey = new InventoryKey(AddonLifecycle, KeyState, GameGui, Framework, () => Configuration.ReplaceInventoryKey, () => mainWindow.Toggle());
         mainWindow = new MainWindow(this);
         offerWindow = new OfferWindow(this) { IsOpen = true };
         windows.AddWindow(mainWindow);
@@ -106,6 +109,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Framework.Update -= OnUpdate;
         markMenu.Dispose();
+        inventoryKey.Dispose();
         Framework.RunOnFrameworkThread(() =>
         {
             Bulk.Reset();
@@ -170,6 +174,13 @@ public sealed class Plugin : IDalamudPlugin
 
         var now = DateTime.UtcNow;
         Bulk.Update();
+        var rect = mainWindow.Rect;
+        if (mainWindow.IsOpen)
+        {
+            var screen = Dalamud.Bindings.ImGui.ImGui.GetIO().DisplaySize;
+            Ui.KeepMenusAside(rect.X, rect.Y, rect.Z, rect.W, screen.X, screen.Y);
+        }
+
         if (Mover.Update())
             nextScan = DateTime.MinValue; // show the result right away
 

@@ -73,8 +73,12 @@ public sealed class MainWindow : Window
 
     public void Invalidate() => dirty = true;
 
-    /// <summary>Steps aside while a game menu or dialog opened from here is on screen.</summary>
-    public override bool DrawConditions() => !plugin.Ui.PopupOpen;
+    /// <summary>Steps aside only if a game window would be drawn under it.</summary>
+    public override bool DrawConditions() =>
+        !plugin.Ui.Overlaps(Rect.X, Rect.Y, Rect.Z, Rect.W);
+
+    /// <summary>Where the window was last drawn: x, y, width, height.</summary>
+    internal Vector4 Rect { get; private set; }
 
     public override void Draw()
     {
@@ -130,6 +134,7 @@ public sealed class MainWindow : Window
     {
         var position = ImGui.GetWindowPos();
         var size = ImGui.GetWindowSize();
+        Rect = new Vector4(position.X, position.Y, size.X, size.Y);
         Theme.Frame(ImGui.GetWindowDrawList(), position, position + size);
 
         var scale = ImGuiHelpers.GlobalScale;
@@ -882,6 +887,15 @@ public sealed class MainWindow : Window
         }
 
         ImGui.TextWrapped(Loc.T("settings.note"));
+
+        var inventoryKey = Config.ReplaceInventoryKey;
+        if (ImGui.Checkbox(Loc.T("settings.inventorykey"), ref inventoryKey))
+        {
+            Config.ReplaceInventoryKey = inventoryKey;
+            plugin.SaveConfig();
+        }
+
+        ImGui.TextDisabled(Loc.T("settings.inventorykey.note"));
 
         var openSaddlebag = Config.OpenSaddlebag;
         if (ImGui.Checkbox(Loc.T("settings.saddlebag"), ref openSaddlebag))

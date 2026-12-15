@@ -36,6 +36,8 @@ public sealed unsafe class BulkRunner
     private readonly nint sell;
 
     private readonly List<Target> queue = [];
+    private readonly List<Target> pull = [];
+    private (Target From, InventoryType Type, int Slot)? pulling;
     private ItemMark action;
     private Target? current;
     private ItemStack? before;
@@ -106,7 +108,16 @@ public sealed unsafe class BulkRunner
         }
 
         queue.Clear();
-        queue.AddRange(targets);
+        pull.Clear();
+        pulling = null;
+        foreach (var target in targets)
+        {
+            if (target.Source is StorageSource.Saddlebag or StorageSource.PremiumSaddlebag)
+                pull.Add(target);
+            else
+                queue.Add(target);
+        }
+
         action = mark;
         Done = 0;
         Total = targets.Count;
@@ -125,6 +136,8 @@ public sealed unsafe class BulkRunner
 
         Running = false;
         queue.Clear();
+        pull.Clear();
+        pulling = null;
         Report(message, failed);
     }
 
@@ -132,6 +145,8 @@ public sealed unsafe class BulkRunner
     {
         Running = false;
         queue.Clear();
+        pull.Clear();
+        pulling = null;
         Message = null;
     }
 
@@ -146,6 +161,12 @@ public sealed unsafe class BulkRunner
             if (condition[ConditionFlag.InCombat] || condition[ConditionFlag.BetweenAreas])
             {
                 Stop("move.notnow", true);
+                return;
+            }
+
+            if (pull.Count > 0 || pulling != null)
+            {
+                Pull();
                 return;
             }
 
@@ -169,6 +190,60 @@ public sealed unsafe class BulkRunner
         {
             log.Error(e, "Bulk action failed");
             Stop("bulk.error", true);
+        }
+    }
+
+    /// <summary>Brings saddlebag items into the bags, one at a time; the game only acts on those.</summary>
+    private void Pull()
+    {
+        var manager = InventoryManager.Instance();
+        if (pulling is not { } moving)
+        {
+            var target = pull[0];
+            pull.RemoveAt(0);
+            var item = NativeUi.Slot(target.Container, target.Slot);
+            if (item == null || item->ItemId != target.ItemId)
+            {
+                Total--; // the saddlebag is not open or the item moved
+                return;
+            }
+
+            foreach (var type in Scanner.Inventory)
+            {
+                for (var slot = 0; slot < 35; slot++)
+                {
+                    var spot = NativeUi.Slot((int)type, slot);
+                    if (spot == null || spot->ItemId != 0)
+                        continue;
+
+                    var result = manager->MoveItemSlot((InventoryType)target.Container, (ushort)target.Slot, type, (ushort)slot, true);
+                    if (result != 0)
+                    {
+                        Stop("move.refused", true);
+                        return;
+                    }
+
+                    pulling = (target, type, slot);
+                    since = DateTime.UtcNow;
+                    wait = since.AddMilliseconds(500);
+                    return;
+                }
+            }
+
+            Stop("move.full", true);
+            return;
+        }
+
+        var landed = NativeUi.Slot((int)moving.Type, moving.Slot);
+        if (landed != null && landed->ItemId == moving.From.ItemId)
+        {
+            queue.Add(new Target(StorageSource.Inventory, (int)moving.Type, moving.Slot, moving.From.ItemId, moving.From.Hq));
+            pulling = null;
+            wait = DateTime.UtcNow.AddMilliseconds(250);
+        }
+        else if ((DateTime.UtcNow - since).TotalSeconds > 5)
+        {
+            Stop("move.refused", true);
         }
     }
 

@@ -101,5 +101,7 @@
   "bulk.seals": "Seal cap reached or item not accepted.",
   "bulk.open.vendor": "Open the NPC's shop window.",
   "bulk.open.delivery": "Open the Grand Company Expert Delivery.",
-  "bulk.quest": "Materia extraction is not unlocked on this character."
+  "bulk.quest": "Materia extraction is not unlocked on this character.",
+  "settings.inventorykey": "Open Eorzean Vault when pressing I (instead of the inventory)",
+  "settings.inventorykey.note": "Works with the default key I. Opening the inventory from a menu is unchanged."
 }

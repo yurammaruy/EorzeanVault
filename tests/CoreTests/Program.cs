@@ -106,7 +106,12 @@ Marks.Toggle(mv, 9, false, ItemMark.Extract);
 VaultLogic.Apply(mv, Snap(StorageSource.Inventory, 0, 1,
     new ItemStack(7, false, false, 1, 0), new ItemStack(8, false, false, 1, 1, 10000), new ItemStack(9, false, false, 1, 2, 5000)));
 VaultLogic.Apply(mv, Snap(StorageSource.Saddlebag, 0, 2, new ItemStack(7, false, false, 1, 0)));
-Check(Marks.Targets(mv, ItemMark.Trash, _ => false).Count == 1, "only bags and armoury are reached");
+Check(Marks.Targets(mv, ItemMark.Trash, _ => false).Count == 2, "trash reaches bags and saddlebag");
+Marks.Toggle(mv, 7, false, ItemMark.Trash);
+Marks.Toggle(mv, 7, false, ItemMark.Sell);
+Check(Marks.Targets(mv, ItemMark.Sell, _ => false).Count == 1, "selling only reaches bags and armoury");
+Marks.Toggle(mv, 7, false, ItemMark.Sell);
+Marks.Toggle(mv, 7, false, ItemMark.Trash);
 Check(Marks.Targets(mv, ItemMark.Trash, id => id == 7).Count == 0, "gear set items are never trashed");
 var ext = Marks.Targets(mv, ItemMark.Extract, _ => false);
 Check(ext.Count == 1 && ext[0].ItemId == 8, "extract needs full spiritbond");

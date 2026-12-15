@@ -23,9 +23,52 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
         "SalvageDialog", "ColorantColorPicker",
     ];
 
-    private DateTime popupExpected = DateTime.MinValue;
+    private readonly HashSet<string> moved = [];
 
-    public bool PopupOpen => DateTime.UtcNow < popupExpected || Popups.Any(name => Visible(name) != null);
+    /// <summary>Game windows that overlap the given screen rectangle.</summary>
+    public bool Overlaps(float x, float y, float width, float height)
+    {
+        foreach (var name in Popups.Append("Tryon"))
+        {
+            var addon = Visible(name);
+            if (addon == null)
+                continue;
+
+            var w = addon->GetScaledWidth(true);
+            var h = addon->GetScaledHeight(true);
+            if (addon->X < x + width && addon->X + w > x && addon->Y < y + height && addon->Y + h > y)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Slides the game's item menu off the vault window, so it is not drawn under it.</summary>
+    public void KeepMenusAside(float x, float y, float width, float height, float screenWidth, float screenHeight)
+    {
+        foreach (var name in new[] { "ContextMenu", "AddonContextSub" })
+        {
+            var addon = Visible(name);
+            if (addon == null)
+            {
+                moved.Remove(name);
+                continue;
+            }
+
+            if (moved.Contains(name))
+                continue;
+
+            moved.Add(name);
+            var w = addon->GetScaledWidth(true);
+            var h = addon->GetScaledHeight(true);
+            if (!(addon->X < x + width && addon->X + w > x && addon->Y < y + height && addon->Y + h > y))
+                continue;
+
+            var left = x + width + 6 + w <= screenWidth ? x + width + 6 : Math.Max(0, x - w - 6);
+            var top = Math.Clamp(addon->Y, 0, Math.Max(0, screenHeight - h));
+            addon->SetPosition((short)left, (short)top);
+        }
+    }
 
     /// <summary>The window if it is on screen and built, otherwise null.</summary>
     public AtkUnitBase* Visible(string name)
@@ -41,7 +84,6 @@ public sealed unsafe class NativeUi(IGameGui gameGui, IFramework framework)
         if (item == null || item->ItemId != expectedItem)
             return false;
 
-        popupExpected = DateTime.UtcNow.AddMilliseconds(400);
         framework.RunOnTick(
             () =>
             {

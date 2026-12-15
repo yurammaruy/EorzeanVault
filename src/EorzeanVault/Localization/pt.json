@@ -101,5 +101,7 @@
   "bulk.seals": "Limite de Seals atingido ou item não aceito.",
   "bulk.open.vendor": "Abra a janela de venda do NPC.",
   "bulk.open.delivery": "Abra a Entrega Especializada da Grand Company.",
-  "bulk.quest": "Extração de matéria ainda não liberada neste personagem."
+  "bulk.quest": "Extração de matéria ainda não liberada neste personagem.",
+  "settings.inventorykey": "Abrir o Eorzean Vault ao apertar I (em vez do inventário)",
+  "settings.inventorykey.note": "Vale para a tecla padrão I. Abrir o inventário por menu continua normal."
 }

@@ -101,5 +101,7 @@
   "bulk.seals": "軍票上限、またはアイテムが受理されません。",
   "bulk.open.vendor": "NPCの売却画面を開いてください。",
   "bulk.open.delivery": "グランドカンパニーの高難度納品を開いてください。",
-  "bulk.quest": "このキャラクターではマテリア精製が未解放です。"
+  "bulk.quest": "このキャラクターではマテリア精製が未解放です。",
+  "settings.inventorykey": "Iキーでインベントリの代わりにEorzean Vaultを開く",
+  "settings.inventorykey.note": "標準のIキー用です。メニューからの表示は変わりません。"
 }

@@ -101,5 +101,7 @@
   "bulk.seals": "Plafond de sceaux atteint ou objet refusé.",
   "bulk.open.vendor": "Ouvrez la fenêtre de vente du PNJ.",
   "bulk.open.delivery": "Ouvrez la Livraison experte de la Compagnie.",
-  "bulk.quest": "L'extraction de matéria n'est pas débloquée sur ce personnage."
+  "bulk.quest": "L'extraction de matéria n'est pas débloquée sur ce personnage.",
+  "settings.inventorykey": "Ouvrir Eorzean Vault avec I (au lieu de l'inventaire)",
+  "settings.inventorykey.note": "Fonctionne avec la touche I par défaut. L'ouverture par menu reste inchangée."
 }

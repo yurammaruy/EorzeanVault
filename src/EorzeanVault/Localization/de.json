@@ -101,5 +101,7 @@
   "bulk.seals": "Siegel-Limit erreicht oder Item nicht akzeptiert.",
   "bulk.open.vendor": "Öffne das Verkaufsfenster des NPCs.",
   "bulk.open.delivery": "Öffne die Expertenlieferung der Gesellschaft.",
-  "bulk.quest": "Materia-Extraktion ist für diesen Charakter nicht freigeschaltet."
+  "bulk.quest": "Materia-Extraktion ist für diesen Charakter nicht freigeschaltet.",
+  "settings.inventorykey": "Eorzean Vault mit I öffnen (statt Inventar)",
+  "settings.inventorykey.note": "Gilt für die Standardtaste I. Das Öffnen über ein Menü bleibt unverändert."
 }

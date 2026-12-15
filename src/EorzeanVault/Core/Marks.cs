@@ -45,9 +45,19 @@ public static class Marks
             vault.Marks[Key(itemId, hq)] = next;
     }
 
-    /// <summary>Actions only reach what is on the character: bags and armoury, never worn gear.</summary>
+    /// <summary>Storage that can carry a mark: what the character has with them, never retainers.</summary>
     public static bool Actionable(StorageSource source) =>
-        source is StorageSource.Inventory or StorageSource.Armoury;
+        source is StorageSource.Inventory or StorageSource.Armoury
+            or StorageSource.Saddlebag or StorageSource.PremiumSaddlebag;
+
+    /// <summary>
+    /// Shops and delivery only see bags and armoury. Trash and extraction also reach the saddlebags,
+    /// whose items are first brought to the bags.
+    /// </summary>
+    public static bool Reaches(StorageSource source, ItemMark mark) =>
+        source is StorageSource.Inventory or StorageSource.Armoury
+        || (mark is ItemMark.Trash or ItemMark.Extract
+            && source is StorageSource.Saddlebag or StorageSource.PremiumSaddlebag);
 
     /// <summary>
     /// Slots carrying a mark. Gear set items are never offered for disposal, nor are items with
@@ -55,7 +65,7 @@ public static class Marks
     /// </summary>
     public static List<Target> Targets(CharacterVault vault, ItemMark mark, Func<uint, bool> inGearSet) =>
         vault.Containers.Values
-            .Where(c => Actionable(c.Source))
+            .Where(c => Reaches(c.Source, mark))
             .OrderBy(c => c.Source).ThenBy(c => c.Container)
             .SelectMany(c => c.Items
                 .Where(i => (Of(vault, i.ItemId, i.Hq) & mark) != 0 && Allowed(i, mark, inGearSet))

@@ -12,6 +12,9 @@ public sealed class Configuration : IPluginConfiguration
     public bool CombinePanelStacks { get; set; }
     /// <summary>Opens the game's saddlebag along with the vault, so it is read and can receive items.</summary>
     public bool OpenSaddlebag { get; set; } = true;
+    /// <summary>Opening the game's inventory with its key (I) opens the vault instead.</summary>
+    public bool ReplaceInventoryKey { get; set; }
+
     public float IconSize { get; set; } = 40f;
 
     /// <summary>Experimental: not yet confirmed in game, so it starts off.</summary>
