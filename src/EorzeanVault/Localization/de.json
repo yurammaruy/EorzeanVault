@@ -109,5 +109,10 @@
   "bar.markready.done": "Fertige Items markiert.",
   "bar.markready.none": "Kein neues Item bei 100 %.",
   "settings.autotrash": "Gewöhnliche Monster-Handwerksmaterialien automatisch als Müll markieren",
-  "settings.autotrash.note": "Eine Schätzung: einfache Materialien, die man weder sammeln noch herstellen kann. Jedes Item wird einmal markiert, du kannst es entfernen. Gelöscht wird nur nach Bestätigung."
+  "settings.autotrash.note": "Eine Schätzung: einfache Materialien, die man weder sammeln noch herstellen kann. Jedes Item wird einmal markiert, du kannst es entfernen. Gelöscht wird nur nach Bestätigung.",
+  "settings.hidesets": "Gearset-Items in der Rüstkammer ausblenden und getrennt zählen",
+  "settings.hidesets.note": "Zeigt, wie viele Plätze Gearsets belegen und wie viele wirklich frei sind.",
+  "panel.sets": "Sets: {0}",
+  "panel.free": "frei: {0}",
+  "bulk.notlisted": "Einige Items standen nicht in der Spielliste und wurden übersprungen. Nutze bei der Lieferung den Filter 'Alle Items anzeigen'."
 }

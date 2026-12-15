@@ -109,5 +109,10 @@
   "bar.markready.done": "Itens prontos marcados.",
   "bar.markready.none": "Nenhum item novo está em 100%.",
   "settings.autotrash": "Marcar automaticamente como lixo materiais de craft de monstros comuns",
-  "settings.autotrash.note": "Estimativa: materiais comuns que não se coleta nem se fabrica. Cada item é marcado uma vez; você pode desmarcar. Nada é excluído sem a sua confirmação."
+  "settings.autotrash.note": "Estimativa: materiais comuns que não se coleta nem se fabrica. Cada item é marcado uma vez; você pode desmarcar. Nada é excluído sem a sua confirmação.",
+  "settings.hidesets": "Ocultar do Armoury Chest os itens de gearset e contá-los à parte",
+  "settings.hidesets.note": "Mostra quantos espaços o gearset ocupa e quantos estão livres de verdade.",
+  "panel.sets": "sets: {0}",
+  "panel.free": "livres: {0}",
+  "bulk.notlisted": "Alguns itens não estavam na lista do jogo e foram pulados. Na Entrega, use o filtro 'Mostrar todos os itens'."
 }

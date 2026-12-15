@@ -102,14 +102,8 @@ public static class Marks
         source is StorageSource.Inventory or StorageSource.Armoury
             or StorageSource.Saddlebag or StorageSource.PremiumSaddlebag;
 
-    /// <summary>
-    /// Shops and delivery only see bags and armoury. Trash and extraction also reach the saddlebags,
-    /// whose items are first brought to the bags.
-    /// </summary>
-    public static bool Reaches(StorageSource source, ItemMark mark) =>
-        source is StorageSource.Inventory or StorageSource.Armoury
-        || (mark is ItemMark.Trash or ItemMark.Extract
-            && source is StorageSource.Saddlebag or StorageSource.PremiumSaddlebag);
+    /// <summary>Every mark reaches bags, armoury and saddlebags; saddlebag items are first brought to the bags.</summary>
+    public static bool Reaches(StorageSource source, ItemMark mark) => Actionable(source);
 
     /// <summary>
     /// Slots carrying a mark. Gear set items are never offered for disposal, nor are items with

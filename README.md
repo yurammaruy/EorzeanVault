@@ -70,3 +70,5 @@ Plugins de terceiros não são autorizados pelos Termos de Uso da Square Enix. U
 - **Excluir lixo** e **Extrair matéria:** botões na barra inferior, sempre com lista para confirmar. Itens de gearset ou com matéria encaixada nunca são descartados.
 - Filtro **Exibir**: extraíveis, prontos (100%) ou marcados.
 - Todo o processo usa as janelas do próprio jogo, um item por vez, e pode ser parado. Automatizar ações pode ser contra os Termos de Serviço; use por sua conta e risco.
+
+- Opção **Ocultar gearset do Armoury Chest** (Configurações): esconde as peças de gearset e mostra quantas são e quantos espaços estão realmente livres.

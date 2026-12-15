@@ -16,8 +16,10 @@ public enum StorageSource
 
 /// <param name="Spiritbond">10000 is fully spiritbonded; 0 for collectables, which reuse the field.</param>
 /// <param name="Melded">Has materia attached.</param>
+/// <param name="GearSet">Used by one of the character's gear sets.</param>
 public sealed record ItemStack(
-    uint ItemId, bool Hq, bool Collectable, int Quantity, int Slot, int Spiritbond = 0, bool Melded = false);
+    uint ItemId, bool Hq, bool Collectable, int Quantity, int Slot, int Spiritbond = 0, bool Melded = false,
+    bool GearSet = false);
 
 /// <summary>Last known contents of one game container.</summary>
 public sealed class ContainerSnapshot

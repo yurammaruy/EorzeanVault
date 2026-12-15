@@ -109,7 +109,7 @@ VaultLogic.Apply(mv, Snap(StorageSource.Saddlebag, 0, 2, new ItemStack(7, false,
 Check(Marks.Targets(mv, ItemMark.Trash, _ => false).Count == 2, "trash reaches bags and saddlebag");
 Marks.Toggle(mv, 7, false, ItemMark.Trash);
 Marks.Toggle(mv, 7, false, ItemMark.Sell);
-Check(Marks.Targets(mv, ItemMark.Sell, _ => false).Count == 1, "selling only reaches bags and armoury");
+Check(Marks.Targets(mv, ItemMark.Sell, _ => false).Count == 2, "selling also reaches the saddlebag");
 Marks.Toggle(mv, 7, false, ItemMark.Sell);
 Marks.Toggle(mv, 7, false, ItemMark.Trash);
 Check(Marks.Targets(mv, ItemMark.Trash, id => id == 7).Count == 0, "gear set items are never trashed");
@@ -123,5 +123,9 @@ Check(Marks.AutoTrash(av, id => id == 30) && Marks.Of(av, 30, false) == ItemMark
 Marks.Toggle(av, 30, false, ItemMark.Trash);
 Check(!Marks.AutoTrash(av, id => id == 30) && Marks.Of(av, 30, false) == ItemMark.None, "an unmarked item is not marked again");
 Check(Marks.MarkReady(av, _ => true) == 1 && Marks.Of(av, 31, false) == ItemMark.Extract && Marks.Count(av, ItemMark.Extract) == 1, "only 100% items are marked ready");
+var sv = new CharacterVault();
+VaultLogic.Apply(sv, Snap(StorageSource.Armoury, 0, 3, new ItemStack(40, false, false, 1, 0, 0, false, true), new ItemStack(41, false, false, 1, 1)));
+Check(VaultLogic.Build(sv, _ => true, false, i => !i.GearSet).Single().ItemId == 41, "gear set pieces can be left out of a panel");
+Check(VaultLogic.Build(sv, _ => true, false).Count == 2, "and are kept otherwise");
 Directory.Delete(dir, true);
 return failures;

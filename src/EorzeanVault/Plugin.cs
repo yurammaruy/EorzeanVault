@@ -175,7 +175,8 @@ public sealed class Plugin : IDalamudPlugin
 
     private void OnUpdate(IFramework framework)
     {
-        saddlebag.Update(mainWindow.IsOpen && Configuration.OpenSaddlebag && Player.IsLoaded);
+        saddlebag.Update(
+            (mainWindow.IsOpen || Bulk.VendorOpen || Bulk.DeliveryOpen) && Configuration.OpenSaddlebag && Player.IsLoaded);
 
         var now = DateTime.UtcNow;
         Bulk.Update();

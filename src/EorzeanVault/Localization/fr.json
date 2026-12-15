@@ -109,5 +109,10 @@
   "bar.markready.done": "Objets prêts marqués.",
   "bar.markready.none": "Aucun nouvel objet à 100 %.",
   "settings.autotrash": "Marquer automatiquement comme déchets les matériaux de monstres communs",
-  "settings.autotrash.note": "Estimation : matériaux simples ni récoltables ni fabricables. Chaque objet est marqué une fois, vous pouvez le démarquer. Rien n'est supprimé sans confirmation."
+  "settings.autotrash.note": "Estimation : matériaux simples ni récoltables ni fabricables. Chaque objet est marqué une fois, vous pouvez le démarquer. Rien n'est supprimé sans confirmation.",
+  "settings.hidesets": "Masquer les objets de panoplie de l'armurerie et les compter à part",
+  "settings.hidesets.note": "Montre combien de places les panoplies prennent et combien sont vraiment libres.",
+  "panel.sets": "panoplies : {0}",
+  "panel.free": "libres : {0}",
+  "bulk.notlisted": "Certains objets n'étaient pas dans la liste du jeu et ont été ignorés. À la livraison, utilisez le filtre « Tout afficher »."
 }

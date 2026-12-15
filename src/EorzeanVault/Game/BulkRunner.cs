@@ -48,6 +48,7 @@ public sealed unsafe class BulkRunner
     private bool refused;
     private int category;
     private int attempt;
+    private int skipped;
 
     public BulkRunner(NativeUi ui, ItemCatalog catalog, ICondition condition, ISigScanner sigScanner, IPluginLog log)
     {
@@ -120,6 +121,7 @@ public sealed unsafe class BulkRunner
 
         action = mark;
         Done = 0;
+        skipped = 0;
         Total = targets.Count;
         current = null;
         step = Step.Next;
@@ -164,7 +166,8 @@ public sealed unsafe class BulkRunner
                 return;
             }
 
-            if (pull.Count > 0 || pulling != null)
+            // Saddlebag items come over one at a time, as each earlier one has been dealt with.
+            if (pulling != null || (pull.Count > 0 && queue.Count == 0 && step == Step.Next))
             {
                 Pull();
                 return;
@@ -199,6 +202,12 @@ public sealed unsafe class BulkRunner
         var manager = InventoryManager.Instance();
         if (pulling is not { } moving)
         {
+            if (ui.Visible("InventoryBuddy") == null)
+            {
+                Stop("move.open.saddlebag", true);
+                return;
+            }
+
             var target = pull[0];
             pull.RemoveAt(0);
             var item = NativeUi.Slot(target.Container, target.Slot);
@@ -287,7 +296,7 @@ public sealed unsafe class BulkRunner
         }
 
         Running = false;
-        Report("bulk.done", false);
+        Report(skipped > 0 ? "bulk.notlisted" : "bulk.done", skipped > 0);
         return false;
     }
 
@@ -419,6 +428,7 @@ public sealed unsafe class BulkRunner
                 {
                     log.Information("Could not find {Item} in the delivery list", current!.ItemId);
                     current = null; // not listed (or not safely identified): leave it
+                    skipped++;
                     return;
                 }
 

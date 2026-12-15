@@ -70,3 +70,5 @@ Third-party plugins are not permitted by the Square Enix Terms of Service. Use a
 - **Delete trash** and **Extract materia:** buttons in the bottom bar, always with a list to confirm. Gear set items and items with materia attached are never discarded.
 - **Show** filter: extractable, ready (100%) or marked.
 - It all goes through the game's own windows, one item at a time, and can be stopped. Automating actions may break the Terms of Service; use at your own risk.
+
+- Option **Hide gear set items from the Armoury Chest** (Settings): hides gear set pieces and shows how many there are and how many slots are really free.

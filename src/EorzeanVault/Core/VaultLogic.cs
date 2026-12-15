@@ -82,11 +82,12 @@ public static class VaultLogic
     /// Flattens the snapshots into entries. With <paramref name="combine"/>, identical items
     /// (same id and quality) become a single entry; otherwise there is one entry per slot.
     /// </summary>
-    public static List<VaultEntry> Build(CharacterVault vault, Func<ContainerSnapshot, bool> include, bool combine)
+    public static List<VaultEntry> Build(
+        CharacterVault vault, Func<ContainerSnapshot, bool> include, bool combine, Func<ItemStack, bool>? keep = null)
     {
         var slots = vault.Containers.Values
             .Where(include)
-            .SelectMany(c => c.Items.Select(i =>
+            .SelectMany(c => c.Items.Where(i => keep == null || keep(i)).Select(i =>
                 (Item: i, Location: new Location(c.Source, c.OwnerId, c.Container, i.Slot, i.Quantity, i.Spiritbond))));
 
         if (!combine)

@@ -3,7 +3,7 @@
     "Author": "yurammaruy",
     "Name": "Eorzean Vault",
     "InternalName": "EorzeanVault",
-    "AssemblyVersion": "0.2.2.0",
+    "AssemblyVersion": "0.2.3.0",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Punchline": "Todos os seus inventários em um único cofre.",

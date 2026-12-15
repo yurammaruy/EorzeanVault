@@ -63,7 +63,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
     public bool Scan(CharacterVault vault)
     {
         var changed = Read(vault, StorageSource.Inventory, 0, Inventory, true);
-        changed |= Read(vault, StorageSource.Armoury, 0, Armoury, true);
+        changed |= Read(vault, StorageSource.Armoury, 0, Armoury, true, NativeUi.GearSetItems());
         // The window has to be up for a moment before an empty saddlebag can be believed.
         saddlebagSeen = AnyVisible(["InventoryBuddy"]) ? saddlebagSeen + 1 : 0;
         var saddlebagOpen = saddlebagSeen > 1;
@@ -189,7 +189,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         return false;
     }
 
-    internal static ItemStack Stack(InventoryItem* item, int index)
+    internal static ItemStack Stack(InventoryItem* item, int index, HashSet<uint>? sets = null)
     {
         var collectable = item->Flags.HasFlag(InventoryItem.ItemFlags.Collectable);
         return new ItemStack(
@@ -199,10 +199,13 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
             item->Quantity,
             index,
             collectable ? 0 : item->SpiritbondOrCollectability,
-            item->GetMateriaId(0) != 0);
+            item->GetMateriaId(0) != 0,
+            sets != null && sets.Contains(item->ItemId));
     }
 
-    private static bool Read(CharacterVault vault, StorageSource source, ulong owner, InventoryType[] types, bool windowOpen)
+    private static bool Read(
+        CharacterVault vault, StorageSource source, ulong owner, InventoryType[] types, bool windowOpen,
+        HashSet<uint>? sets = null)
     {
         var manager = InventoryManager.Instance();
         if (manager == null)
@@ -230,7 +233,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
                 if (item == null || item->IsSymbolic || item->ItemId == 0 || item->Quantity <= 0)
                     continue;
 
-                snapshot.Items.Add(Stack(item, index));
+                snapshot.Items.Add(Stack(item, index, sets));
             }
 
             if (VaultLogic.IsTrustworthy(snapshot, windowOpen))

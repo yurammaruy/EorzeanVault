@@ -223,7 +223,8 @@ public sealed class MainWindow : Window
             panel => Arrange(VaultLogic.Build(
                 vault,
                 c => c.Source == panel.Source && c.OwnerId == panel.OwnerId,
-                Config.CombinePanelStacks)));
+                Config.CombinePanelStacks,
+                panel.Source == StorageSource.Armoury && Config.HideGearSetItems ? i => !i.GearSet : null)));
 
         trashTargets = plugin.Targets(ItemMark.Trash);
         extractTargets = plugin.Targets(ItemMark.Extract);
@@ -434,7 +435,7 @@ public sealed class MainWindow : Window
             .FirstOrDefault(s => s.Source == panel.Source && s.OwnerId == panel.OwnerId);
         ImGui.BeginGroup();
         ImGui.TextUnformatted(SourceName(vault, panel.Source, panel.OwnerId));
-        ImGui.TextDisabled(summary == null ? Loc.T("never") : $"{summary.Used}/{summary.Capacity}");
+        ImGui.TextDisabled(summary == null ? Loc.T("never") : PanelCount(vault, panel, summary));
         ImGui.EndGroup();
         if (summary != null)
             Tooltip(Loc.T("updated", summary.UpdatedUtc.ToLocalTime()));
@@ -455,6 +456,18 @@ public sealed class MainWindow : Window
         using var grid = ImRaii.Child("##grid", Vector2.Zero);
         if (grid)
             DrawGrid(vault, entries[panel]);
+    }
+
+    private string PanelCount(CharacterVault vault, Panel panel, SourceSummary summary)
+    {
+        if (panel.Source != StorageSource.Armoury || !Config.HideGearSetItems)
+            return $"{summary.Used}/{summary.Capacity}";
+
+        // Gear set pieces are shown apart, so the rest is what the player can still fill.
+        var sets = vault.Containers.Values
+            .Where(c => c.Source == StorageSource.Armoury)
+            .Sum(c => c.Items.Count(i => i.GearSet));
+        return $"{summary.Used - sets}/{summary.Capacity}  |  {Loc.T("panel.sets", sets)}  |  {Loc.T("panel.free", summary.Capacity - summary.Used)}";
     }
 
     private void DrawToolbar()
@@ -858,6 +871,16 @@ public sealed class MainWindow : Window
         }
 
         ImGui.TextDisabled(Loc.T("settings.inventorykey.note"));
+
+        var hideSets = Config.HideGearSetItems;
+        if (ImGui.Checkbox(Loc.T("settings.hidesets"), ref hideSets))
+        {
+            Config.HideGearSetItems = hideSets;
+            plugin.SaveConfig();
+            dirty = true;
+        }
+
+        ImGui.TextDisabled(Loc.T("settings.hidesets.note"));
 
         var autoTrash = Config.AutoTrashMaterials;
         if (ImGui.Checkbox(Loc.T("settings.autotrash"), ref autoTrash))

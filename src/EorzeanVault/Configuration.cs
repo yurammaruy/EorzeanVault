@@ -18,6 +18,9 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Marks plain monster-loot crafting materials as trash, once each.</summary>
     public bool AutoTrashMaterials { get; set; }
 
+    /// <summary>Hides gear set items from the Armoury panel and counts them apart.</summary>
+    public bool HideGearSetItems { get; set; }
+
     public float IconSize { get; set; } = 40f;
 
     /// <summary>Experimental: not yet confirmed in game, so it starts off.</summary>

@@ -109,5 +109,10 @@
   "bar.markready.done": "Ready items marked.",
   "bar.markready.none": "No new item is at 100%.",
   "settings.autotrash": "Auto-mark common monster-drop crafting materials as trash",
-  "settings.autotrash.note": "A best guess: plain materials that cannot be gathered or crafted. Each item is marked once and you can unmark it. Nothing is deleted without your confirmation."
+  "settings.autotrash.note": "A best guess: plain materials that cannot be gathered or crafted. Each item is marked once and you can unmark it. Nothing is deleted without your confirmation.",
+  "settings.hidesets": "Hide gear set items from the Armoury Chest and count them apart",
+  "settings.hidesets.note": "Shows how many slots gear sets take and how many are really free.",
+  "panel.sets": "sets: {0}",
+  "panel.free": "free: {0}",
+  "bulk.notlisted": "Some items were not in the game's list and were skipped. At delivery, use the 'Show all items' filter."
 }
