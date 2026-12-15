@@ -63,3 +63,11 @@ https://raw.githubusercontent.com/yurammaruy/EorzeanVault/main/repo.json
 ## Aviso
 
 Plugins de terceiros não são autorizados pelos Termos de Uso da Square Enix. Use por sua conta e risco. FINAL FANTASY XIV © SQUARE ENIX. Projeto de fã, sem vínculo com a Square Enix.
+
+## Marcadores e ações em lote
+
+- **Botão direito** no item abre o menu do próprio jogo, com as opções extras: *vender*, *vender por Seals*, *lixo* e *extrair matéria*. Cada marca põe um ícone no item (moeda dourada, moeda azul, lixeira, gema).
+- **Vender / Seals:** ao abrir a loja de um NPC ou a Entrega Especializada da Grand Company, aparece uma janela com os itens marcados; você confirma e ele vende um a um.
+- **Excluir lixo** e **Extrair matéria:** botões na barra inferior, sempre com lista para confirmar. Itens de gearset ou com matéria encaixada nunca são descartados.
+- Filtro **Exibir**: extraíveis, prontos (100%) ou marcados.
+- Todo o processo usa as janelas do próprio jogo, um item por vez, e pode ser parado. Automatizar ações pode ser contra os Termos de Serviço; use por sua conta e risco.

@@ -9,6 +9,9 @@ namespace EorzeanVault.Game;
 
 public sealed record ItemInfo(string Name, string Category, uint CategoryId, uint Icon, int StackSize, int ItemLevel);
 
+/// <summary>Which marks make sense for an item.</summary>
+public sealed record ItemRules(bool Sellable, bool SealsEligible, bool Discardable, bool Extractable);
+
 /// <summary>Item data from the game files, in the chosen game language.</summary>
 public sealed class ItemCatalog(IDataManager data)
 {
@@ -28,6 +31,27 @@ public sealed class ItemCatalog(IDataManager data)
             ArmouryContainer(row),
             furnishings.GetValueOrDefault(itemId, FurnishingKind.None));
     }
+
+    private readonly Dictionary<uint, ItemRules> rules = [];
+
+    public ItemRules Rules(uint itemId) =>
+        rules.TryGetValue(itemId, out var known) ? known : rules[itemId] = LoadRules(itemId);
+
+    private ItemRules LoadRules(uint itemId)
+    {
+        if (!data.GetExcelSheet<Item>().TryGetRow(itemId, out var row))
+            return new ItemRules(false, false, false, false);
+
+        // Expert delivery takes green or better equipment whose item level pays seals.
+        var seals = row.EquipSlotCategory.RowId != 0 && row.Rarity >= 2
+                    && data.GetExcelSheet<GCSupplyDutyReward>().TryGetRow(row.LevelItem.RowId, out var reward)
+                    && reward.SealsExpertDelivery > 0;
+        return new ItemRules(row.PriceLow > 0, seals, !row.IsIndisposable, row.MaterializeType > 0);
+    }
+
+    /// <summary>Name as the game client itself writes it, to check what a game dialog is about.</summary>
+    public string ClientName(uint itemId) =>
+        data.GetExcelSheet<Item>().TryGetRow(itemId, out var row) ? row.Name.ExtractText() : string.Empty;
 
     private Dictionary<uint, FurnishingKind> LoadFurnishings()
     {

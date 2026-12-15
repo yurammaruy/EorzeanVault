@@ -32,3 +32,14 @@
 - [ ] Inventário → retainer e retainer → inventário
 - [ ] Com o saddlebag ou retainer fechado, a opção aparece desativada
 - [ ] (Experimental) Ligar o Storeroom nas configurações e guardar uma decoração barata
+
+## Teste no jogo da 0.2.0.0
+
+1. Visual: janela azul estilo jogo, contador por aba e total no topo.
+2. Saddlebag do chocobo: não deve aparecer ao abrir o Vault.
+3. Botão direito num item da bolsa: menu do jogo com 4 opções de marca; o Vault some enquanto o menu está aberto.
+4. Marcar lixo um item barato, clicar *Excluir lixo*, conferir a lista e confirmar.
+5. Marcar vender, falar com um NPC comerciante: janela de oferta; confirmar com 1 item barato primeiro.
+6. Marcar Seals uma peça verde, abrir Entrega Especializada; conferir antes de confirmar.
+7. Extrair: item com 100% de spiritbond marcado, botão *Extrair matéria*.
+8. Se algo falhar, mande o `/xllog`.

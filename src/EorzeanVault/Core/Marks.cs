@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EorzeanVault.Core;
+
+[Flags]
+public enum ItemMark
+{
+    None = 0,
+    Sell = 1,
+    Seals = 2,
+    Trash = 4,
+    Extract = 8,
+}
+
+/// <summary>One live slot an action should be applied to.</summary>
+public sealed record Target(StorageSource Source, int Container, int Slot, uint ItemId, bool Hq);
+
+public static class Marks
+{
+    /// <summary>The ways an item can leave the inventory; only one of them can be marked.</summary>
+    private const ItemMark Disposal = ItemMark.Sell | ItemMark.Seals | ItemMark.Trash;
+
+    /// <summary>Marks follow the item and its quality, not the slot, so they survive moving it.</summary>
+    public static string Key(uint itemId, bool hq) => hq ? $"{itemId}:hq" : $"{itemId}";
+
+    public static ItemMark Of(CharacterVault vault, uint itemId, bool hq) =>
+        vault.Marks.GetValueOrDefault(Key(itemId, hq));
+
+    public static ItemMark Toggle(ItemMark current, ItemMark mark)
+    {
+        if ((current & mark) != 0)
+            return current & ~mark;
+
+        return (mark & Disposal) != 0 ? (current & ~Disposal) | mark : current | mark;
+    }
+
+    public static void Toggle(CharacterVault vault, uint itemId, bool hq, ItemMark mark)
+    {
+        var next = Toggle(Of(vault, itemId, hq), mark);
+        if (next == ItemMark.None)
+            vault.Marks.Remove(Key(itemId, hq));
+        else
+            vault.Marks[Key(itemId, hq)] = next;
+    }
+
+    /// <summary>Actions only reach what is on the character: bags and armoury, never worn gear.</summary>
+    public static bool Actionable(StorageSource source) =>
+        source is StorageSource.Inventory or StorageSource.Armoury;
+
+    /// <summary>
+    /// Slots carrying a mark. Gear set items are never offered for disposal, nor are items with
+    /// materia attached; extraction only takes fully spiritbonded ones.
+    /// </summary>
+    public static List<Target> Targets(CharacterVault vault, ItemMark mark, Func<uint, bool> inGearSet) =>
+        vault.Containers.Values
+            .Where(c => Actionable(c.Source))
+            .OrderBy(c => c.Source).ThenBy(c => c.Container)
+            .SelectMany(c => c.Items
+                .Where(i => (Of(vault, i.ItemId, i.Hq) & mark) != 0 && Allowed(i, mark, inGearSet))
+                .Select(i => new Target(c.Source, c.Container, i.Slot, i.ItemId, i.Hq)))
+            .ToList();
+
+    public static bool Allowed(ItemStack item, ItemMark mark, Func<uint, bool> inGearSet) =>
+        mark == ItemMark.Extract
+            ? item.Spiritbond >= 10000 && !item.Collectable
+            : !item.Melded && !inGearSet(item.ItemId);
+}

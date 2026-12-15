@@ -4,7 +4,11 @@ using System.Linq;
 
 namespace EorzeanVault.Core;
 
-public sealed record Location(StorageSource Source, ulong OwnerId, int Container, int Slot, int Quantity);
+public sealed record Location(
+    StorageSource Source, ulong OwnerId, int Container, int Slot, int Quantity, int Spiritbond = 0)
+{
+    public bool FullySpiritbonded => Spiritbond >= 10000;
+}
 
 public sealed record VaultEntry(uint ItemId, bool Hq, bool Collectable, int Quantity, IReadOnlyList<Location> Locations);
 
@@ -83,7 +87,7 @@ public static class VaultLogic
         var slots = vault.Containers.Values
             .Where(include)
             .SelectMany(c => c.Items.Select(i =>
-                (Item: i, Location: new Location(c.Source, c.OwnerId, c.Container, i.Slot, i.Quantity))));
+                (Item: i, Location: new Location(c.Source, c.OwnerId, c.Container, i.Slot, i.Quantity, i.Spiritbond))));
 
         if (!combine)
         {
@@ -132,6 +136,15 @@ public static class VaultLogic
             .OrderBy(s => s.Source)
             .ThenBy(s => s.OwnerId)
             .ToList();
+
+    /// <summary>Slots used and available in everything read so far that belongs to one tab.</summary>
+    public static (int Used, int Capacity) Slots(CharacterVault vault, bool remote)
+    {
+        var mine = Summarize(vault)
+            .Where(s => s.Source != StorageSource.RetainerEquipment && IsRemote(s.Source) == remote)
+            .ToList();
+        return (mine.Sum(s => s.Used), mine.Sum(s => s.Capacity));
+    }
 
     public static void Forget(CharacterVault vault, StorageSource source, ulong ownerId)
     {

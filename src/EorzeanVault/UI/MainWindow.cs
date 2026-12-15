@@ -17,6 +17,8 @@ public sealed class MainWindow : Window
 {
     private enum Sort { Name, Quantity, Level, Category }
 
+    private enum Show { All, Extractable, Ready, Marked }
+
     private readonly Plugin plugin;
     private const string Payload = "EVAULT_ITEM";
 
@@ -25,6 +27,13 @@ public sealed class MainWindow : Window
     private string search = string.Empty;
     private uint category;
     private Sort sort = Sort.Name;
+    private Show show = Show.All;
+    private List<Target> trashTargets = [];
+    private List<Target> extractTargets = [];
+    private int sellCount;
+    private int sealsCount;
+    private ItemMark? askConfirm;
+    private (ItemMark Mark, List<Target> Targets)? confirming;
     private bool selectVaultTab;
     private bool remoteTab;
     private ulong? seenRetainer;
@@ -39,7 +48,10 @@ public sealed class MainWindow : Window
     private List<MergeSuggestion> merges = [];
 
     public MainWindow(Plugin plugin)
-        : base("Eorzean Vault###EorzeanVaultMain")
+        : base(
+            "Eorzean Vault###EorzeanVaultMain",
+            ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
+            | ImGuiWindowFlags.NoBackground)
     {
         this.plugin = plugin;
         Size = new Vector2(1180, 720);
@@ -61,8 +73,15 @@ public sealed class MainWindow : Window
 
     public void Invalidate() => dirty = true;
 
+    /// <summary>Steps aside while a game menu or dialog opened from here is on screen.</summary>
+    public override bool DrawConditions() => !plugin.Ui.PopupOpen;
+
     public override void Draw()
     {
+        using var theme = Theme.Push();
+        using var font = plugin.Fonts.Body.Push();
+        DrawChrome();
+
         using var tabs = ImRaii.TabBar("##tabs");
         if (!tabs)
             return;
@@ -77,13 +96,17 @@ public sealed class MainWindow : Window
             : ImGuiTabItemFlags.None;
         seenRetainer = retainer;
 
-        using (var tab = ImRaii.TabItem($"{Loc.T("tab.vault")}###vault", vaultFlags))
+        var vault = plugin.Vault;
+        var mainSlots = vault == null ? (Used: 0, Capacity: 0) : VaultLogic.Slots(vault, false);
+        var remoteSlots = vault == null ? (Used: 0, Capacity: 0) : VaultLogic.Slots(vault, true);
+
+        using (var tab = ImRaii.TabItem($"{Loc.T("tab.vault")} {mainSlots.Used}/{mainSlots.Capacity}###vault", vaultFlags))
         {
             if (tab)
                 DrawVault(false);
         }
 
-        using (var tab = ImRaii.TabItem($"{Loc.T("tab.remote")}###remote", remoteFlags))
+        using (var tab = ImRaii.TabItem($"{Loc.T("tab.remote")} {remoteSlots.Used}/{remoteSlots.Capacity}###remote", remoteFlags))
         {
             if (tab)
                 DrawVault(true);
@@ -102,13 +125,60 @@ public sealed class MainWindow : Window
         }
     }
 
+    /// <summary>Game-style frame, title and close button.</summary>
+    private void DrawChrome()
+    {
+        var position = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        Theme.Frame(ImGui.GetWindowDrawList(), position, position + size);
+
+        var scale = ImGuiHelpers.GlobalScale;
+        var top = ImGui.GetCursorPos();
+        using (plugin.Fonts.Title.Push())
+        {
+            ImGui.SetCursorPos(top + new Vector2(6 * scale, 0));
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.Gold);
+            ImGui.TextUnformatted("Eorzean Vault");
+            ImGui.PopStyleColor();
+        }
+
+        (int Used, int Capacity)? total = plugin.Vault is { } v ? Totals(v) : null;
+        if (total is { } sum)
+        {
+            ImGui.SameLine();
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.Muted);
+            ImGui.TextUnformatted($"  {Loc.T("total.all")}: {sum.Used}/{sum.Capacity}");
+            ImGui.PopStyleColor();
+        }
+
+        // The title doubles as the handle for moving the window.
+        ImGui.SetCursorPos(top);
+        ImGui.InvisibleButton("##drag", new Vector2(Math.Max(1, ImGui.GetContentRegionAvail().X - (34 * scale)), 26 * scale));
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left, 0))
+            ImGui.SetWindowPos(ImGui.GetWindowPos() + ImGui.GetIO().MouseDelta);
+
+        ImGui.SameLine();
+        if (ImGui.Button("X", new Vector2(26 * scale, 26 * scale)))
+            IsOpen = false;
+
+        ImGui.Separator();
+    }
+
+    private static (int Used, int Capacity) Totals(CharacterVault vault)
+    {
+        var a = VaultLogic.Slots(vault, false);
+        var b = VaultLogic.Slots(vault, true);
+        return (a.Used + b.Used, a.Capacity + b.Capacity);
+    }
+
     private List<VaultEntry> Arrange(List<VaultEntry> all)
     {
         var filtered = all.Where(e =>
         {
             var info = Catalog.Get(e.ItemId);
             return (category == 0 || info.CategoryId == category)
-                   && (search.Length == 0 || info.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase));
+                   && (search.Length == 0 || info.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                   && ShowEntry(e);
         });
 
         var byName = StringComparer.Create(Loc.Culture, true);
@@ -120,6 +190,14 @@ public sealed class MainWindow : Window
             _ => filtered.OrderBy(e => Catalog.Get(e.ItemId).Name, byName),
         }).ThenBy(e => Catalog.Get(e.ItemId).Name, byName).ThenBy(e => e.Hq).ToList();
     }
+
+    private bool ShowEntry(VaultEntry e) => show switch
+    {
+        Show.Extractable => Catalog.Rules(e.ItemId).Extractable && e.Locations.Any(l => Marks.Actionable(l.Source)),
+        Show.Ready => Catalog.Rules(e.ItemId).Extractable && e.Locations.Any(l => Marks.Actionable(l.Source) && l.FullySpiritbonded),
+        Show.Marked => plugin.Vault != null && Marks.Of(plugin.Vault, e.ItemId, e.Hq) != ItemMark.None,
+        _ => true,
+    };
 
     private void Rebuild(CharacterVault vault)
     {
@@ -146,6 +224,11 @@ public sealed class MainWindow : Window
                 c => c.Source == panel.Source && c.OwnerId == panel.OwnerId,
                 Config.CombinePanelStacks)));
 
+        trashTargets = plugin.Targets(ItemMark.Trash);
+        extractTargets = plugin.Targets(ItemMark.Extract);
+        sellCount = plugin.Targets(ItemMark.Sell).Count;
+        sealsCount = plugin.Targets(ItemMark.Seals).Count;
+
         merges = VaultLogic.FindMerges(
             VaultLogic.Build(vault, _ => true, true),
             id => Catalog.Get(id).StackSize);
@@ -164,7 +247,20 @@ public sealed class MainWindow : Window
         Rebuild(vault);
         DrawToolbar();
 
-        if (plugin.Mover.Status is { } status)
+        if (plugin.Bulk.Running)
+        {
+            ImGui.TextColored(new Vector4(0.55f, 0.9f, 0.55f, 1f), $"{Loc.T(plugin.Bulk.Message ?? "bulk.running")} {plugin.Bulk.Done}/{plugin.Bulk.Total}");
+            ImGui.SameLine();
+            if (ImGui.SmallButton(Loc.T("bulk.stop")))
+                plugin.Bulk.Stop();
+        }
+        else if (plugin.Bulk.Message is { } bulkMessage)
+        {
+            ImGui.TextColored(
+                plugin.Bulk.Failed ? new Vector4(1f, 0.55f, 0.42f, 1f) : new Vector4(0.55f, 0.9f, 0.55f, 1f),
+                Loc.T(bulkMessage));
+        }
+        else if (plugin.Mover.Status is { } status)
         {
             var color = status.Failed ? new Vector4(1f, 0.55f, 0.42f, 1f) : new Vector4(0.55f, 0.9f, 0.55f, 1f);
             ImGui.TextColored(color, Loc.T(status.Key));
@@ -174,7 +270,8 @@ public sealed class MainWindow : Window
             ImGui.TextDisabled(Loc.T(remoteTab ? "panel.help.remote" : "panel.help"));
         }
 
-        using (var area = ImRaii.Child("##panels", Vector2.Zero))
+        var barHeight = remoteTab ? 0f : 40 * ImGuiHelpers.GlobalScale;
+        using (var area = ImRaii.Child("##panels", new Vector2(0, -barHeight), false, ImGuiWindowFlags.NoBackground))
         {
             if (area)
                 DrawPanels(vault);
@@ -182,8 +279,86 @@ public sealed class MainWindow : Window
             DrawMoveMenu(vault);
         }
 
+        if (!remoteTab)
+            DrawBulkBar();
+
+        DrawConfirm();
+
         if (!ImGui.IsMouseDown(ImGuiMouseButton.Left))
             dragged = null;
+    }
+
+    private void DrawBulkBar()
+    {
+        ImGui.Separator();
+        using (ImRaii.Disabled(plugin.Bulk.Running))
+        {
+            if (ImGui.Button($"{Loc.T("bar.trash")} ({trashTargets.Count})"))
+                askConfirm = ItemMark.Trash;
+            Tooltip(Loc.T("bar.trash.tip"));
+
+            ImGui.SameLine();
+            if (ImGui.Button($"{Loc.T("bar.extract")} ({extractTargets.Count})"))
+                askConfirm = ItemMark.Extract;
+            Tooltip(Loc.T("bar.extract.tip"));
+        }
+
+        ImGui.SameLine();
+        ImGui.TextDisabled(Loc.T("bar.pending", sellCount, sealsCount));
+    }
+
+    private void DrawConfirm()
+    {
+        if (askConfirm is { } mark)
+        {
+            askConfirm = null;
+            var list = mark == ItemMark.Trash ? trashTargets : extractTargets;
+            if (list.Count == 0)
+            {
+                plugin.Mover.Reject($"bar.none.{mark}");
+            }
+            else
+            {
+                confirming = (mark, list.ToList());
+                ImGui.OpenPopup("##confirm");
+            }
+        }
+
+        using var modal = ImRaii.PopupModal("##confirm", ImGuiWindowFlags.AlwaysAutoResize);
+        if (!modal || confirming is not { } ask)
+            return;
+
+        ImGui.TextUnformatted(Loc.T($"confirm.{ask.Mark}", ask.Targets.Count));
+        using (var list = ImRaii.Child("##confirmlist", new Vector2(360 * ImGuiHelpers.GlobalScale, Math.Min(ask.Targets.Count, 10) * ImGui.GetTextLineHeightWithSpacing() + 8)))
+        {
+            if (list)
+            {
+                foreach (var target in ask.Targets)
+                {
+                    var info = Catalog.Get(target.ItemId);
+                    ImGui.TextUnformatted(DisplayName(info, target.Hq));
+                }
+            }
+        }
+
+        if (ask.Mark == ItemMark.Trash)
+            ImGui.TextColored(new Vector4(1f, 0.55f, 0.42f, 1f), Loc.T("confirm.irreversible"));
+
+        if (ImGui.Button(Loc.T("confirm.yes")))
+        {
+            var mark2 = ask.Mark;
+            var targets = ask.Targets;
+            plugin.RunOnGame(() => plugin.Bulk.Start(mark2, targets));
+            confirming = null;
+            ImGui.CloseCurrentPopup();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button(Loc.T("confirm.no")))
+        {
+            confirming = null;
+            ImGui.CloseCurrentPopup();
+        }
     }
 
     private void DrawPanels(CharacterVault vault)
@@ -343,6 +518,23 @@ public sealed class MainWindow : Window
         }
 
         ImGui.SameLine();
+        ImGui.SetNextItemWidth(width);
+        using (var combo = ImRaii.Combo($"{Loc.T("show")}##show", Loc.T($"show.{show}")))
+        {
+            if (combo)
+            {
+                foreach (var option in Enum.GetValues<Show>())
+                {
+                    if (ImGui.Selectable(Loc.T($"show.{option}"), option == show))
+                    {
+                        show = option;
+                        dirty = true;
+                    }
+                }
+            }
+        }
+
+        ImGui.SameLine();
         var combine = Config.CombinePanelStacks;
         if (ImGui.Checkbox(Loc.T("combine"), ref combine))
         {
@@ -402,6 +594,8 @@ public sealed class MainWindow : Window
         if (hovered)
             draw.AddRect(position, position + size, 0xFFFFFFFF);
 
+        DrawBadges(vault, entry, draw, position, size);
+
         if (entry.Quantity > 1)
         {
             var text = entry.Quantity >= 10000 ? $"{entry.Quantity / 1000}k" : entry.Quantity.ToString();
@@ -428,7 +622,7 @@ public sealed class MainWindow : Window
             return;
 
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
-            OpenMenu(entry);
+            OpenGameMenu(entry);
 
         using var tooltip = ImRaii.Tooltip();
         ImGui.TextUnformatted(DisplayName(info, entry.Hq));
@@ -440,6 +634,99 @@ public sealed class MainWindow : Window
             ImGui.TextUnformatted(line);
         ImGui.Separator();
         ImGui.TextDisabled(Loc.T("tooltip.click"));
+    }
+
+    /// <summary>Marks and spiritbond over a tile.</summary>
+    private void DrawBadges(CharacterVault vault, VaultEntry entry, ImDrawListPtr draw, Vector2 position, Vector2 size)
+    {
+        var marks = Marks.Of(vault, entry.ItemId, entry.Hq);
+        var radius = Math.Max(5f, size.X * 0.14f);
+        var anchor = position + new Vector2(radius + 1, radius + 1);
+        var step = radius * 2.1f;
+
+        void Next() => anchor.X += step;
+
+        if ((marks & ItemMark.Sell) != 0)
+        {
+            Coin(draw, anchor, radius, Theme.Rgb(0xF2, 0xC8, 0x3C));
+            Next();
+        }
+
+        if ((marks & ItemMark.Seals) != 0)
+        {
+            Coin(draw, anchor, radius, Theme.Rgb(0x6F, 0xB4, 0xFF));
+            Next();
+        }
+
+        if ((marks & ItemMark.Trash) != 0)
+        {
+            Bin(draw, anchor, radius);
+            Next();
+        }
+
+        if ((marks & ItemMark.Extract) != 0)
+            Gem(draw, anchor, radius);
+
+        // Spiritbond, for what can be extracted.
+        var best = entry.Locations.Where(l => Marks.Actionable(l.Source)).Select(l => l.Spiritbond).DefaultIfEmpty(0).Max();
+        if (best > 0 && Catalog.Rules(entry.ItemId).Extractable)
+        {
+            var ready = best >= 10000;
+            var text = ready ? "100%" : $"{best / 100}%";
+            var at = position + new Vector2(2, size.Y - ImGui.GetTextLineHeight());
+            draw.AddText(at + Vector2.One, 0xFF000000, text);
+            draw.AddText(at, ready ? Theme.Rgb(0xD9, 0x9B, 0xFF) : 0xFFC8C8C8, text);
+            if (ready)
+                draw.AddRect(position, position + size, Theme.Rgb(0xB0, 0x6B, 0xFF), 2f, ImDrawFlags.None, 2f);
+        }
+    }
+
+    private static void Coin(ImDrawListPtr draw, Vector2 centre, float radius, uint colour)
+    {
+        draw.AddCircleFilled(centre, radius, 0xFF101010);
+        draw.AddCircleFilled(centre, radius - 1.5f, colour);
+        draw.AddCircle(centre, radius * 0.55f, Theme.Rgb(0x80, 0x5A, 0x10), 12, 1.2f);
+    }
+
+    private static void Bin(ImDrawListPtr draw, Vector2 centre, float radius)
+    {
+        draw.AddCircleFilled(centre, radius, 0xFF101010);
+        var w = radius * 0.62f;
+        var h = radius * 0.7f;
+        var grey = Theme.Rgb(0xD0, 0xD4, 0xDC);
+        draw.AddRectFilled(centre + new Vector2(-w, -h * 0.35f), centre + new Vector2(w, h), grey, 1.5f);
+        draw.AddRectFilled(centre + new Vector2(-w - 1, -h * 0.75f), centre + new Vector2(w + 1, -h * 0.45f), grey);
+        draw.AddRectFilled(centre + new Vector2(-w * 0.35f, -h), centre + new Vector2(w * 0.35f, -h * 0.75f), grey);
+    }
+
+    private static void Gem(ImDrawListPtr draw, Vector2 centre, float radius)
+    {
+        draw.AddCircleFilled(centre, radius, 0xFF101010);
+        var r = radius * 0.8f;
+        draw.AddQuadFilled(
+            centre + new Vector2(0, -r), centre + new Vector2(r, 0), centre + new Vector2(0, r), centre + new Vector2(-r, 0),
+            Theme.Rgb(0xB0, 0x6B, 0xFF));
+    }
+
+    /// <summary>The game's own right-click menu where the game can open it, ours elsewhere.</summary>
+    private void OpenGameMenu(VaultEntry entry)
+    {
+        foreach (var from in entry.Locations)
+        {
+            uint? addon = from.Source switch
+            {
+                StorageSource.Inventory or StorageSource.Armoury => 0u,
+                StorageSource.Saddlebag or StorageSource.PremiumSaddlebag => plugin.Ui.AgentAddon(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentId.InventoryBuddy),
+                StorageSource.RetainerInventory when plugin.ActiveRetainer == from.OwnerId =>
+                    plugin.Ui.AgentAddon(FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentId.Retainer),
+                _ => null,
+            };
+
+            if (addon != null && plugin.Ui.OpenItemMenu(from.Container, from.Slot, entry.ItemId, addon.Value))
+                return;
+        }
+
+        OpenMenu(entry);
     }
 
     private void OpenMenu(VaultEntry entry)
@@ -493,6 +780,21 @@ public sealed class MainWindow : Window
 
         var traits = Catalog.Traits(entry.ItemId);
         var stack = new ItemStack(entry.ItemId, entry.Hq, entry.Collectable, 0, 0);
+
+        var rules = Catalog.Rules(entry.ItemId);
+        var marked = Marks.Of(vault, entry.ItemId, entry.Hq);
+        foreach (var (mark, applies) in new[]
+                 {
+                     (ItemMark.Sell, rules.Sellable), (ItemMark.Seals, rules.SealsEligible),
+                     (ItemMark.Trash, rules.Discardable), (ItemMark.Extract, rules.Extractable),
+                 })
+        {
+            var on = (marked & mark) != 0;
+            if ((applies || on) && ImGui.MenuItem(Loc.T($"{(on ? "unmark" : "mark")}.{mark}")))
+                plugin.ToggleMark(entry.ItemId, entry.Hq, mark);
+        }
+
+        ImGui.Separator();
 
         // One submenu per stack, so each click moves exactly one.
         for (var index = 0; index < entry.Locations.Count; index++)

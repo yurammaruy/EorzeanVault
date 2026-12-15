@@ -189,6 +189,19 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
         return false;
     }
 
+    internal static ItemStack Stack(InventoryItem* item, int index)
+    {
+        var collectable = item->Flags.HasFlag(InventoryItem.ItemFlags.Collectable);
+        return new ItemStack(
+            item->ItemId,
+            item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality),
+            collectable,
+            item->Quantity,
+            index,
+            collectable ? 0 : item->SpiritbondOrCollectability,
+            item->GetMateriaId(0) != 0);
+    }
+
     private static bool Read(CharacterVault vault, StorageSource source, ulong owner, InventoryType[] types, bool windowOpen)
     {
         var manager = InventoryManager.Instance();
@@ -217,12 +230,7 @@ public sealed unsafe class Scanner(ICondition condition, IGameGui gameGui)
                 if (item == null || item->IsSymbolic || item->ItemId == 0 || item->Quantity <= 0)
                     continue;
 
-                snapshot.Items.Add(new ItemStack(
-                    item->ItemId,
-                    item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality),
-                    item->Flags.HasFlag(InventoryItem.ItemFlags.Collectable),
-                    item->Quantity,
-                    index));
+                snapshot.Items.Add(Stack(item, index));
             }
 
             if (VaultLogic.IsTrustworthy(snapshot, windowOpen))

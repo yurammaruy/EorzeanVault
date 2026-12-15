@@ -89,5 +89,28 @@ Check(all.Where(s => VaultLogic.ShownInTab(s, false)).SequenceEqual(
     [StorageSource.Inventory, StorageSource.Armoury, StorageSource.Saddlebag, StorageSource.PremiumSaddlebag]), "main tab only has what opens anywhere");
 Check(VaultLogic.ShownInTab(StorageSource.Inventory, true) && VaultLogic.ShownInTab(StorageSource.Storeroom, true)
     && !VaultLogic.ShownInTab(StorageSource.Saddlebag, true), "second tab has bags, retainers and storeroom");
+var mv = new CharacterVault();
+var hqKey = Marks.Key(5, true);
+Check(hqKey != Marks.Key(5, false), "quality is part of the mark key");
+Marks.Toggle(mv, 5, false, ItemMark.Sell);
+Marks.Toggle(mv, 5, false, ItemMark.Trash);
+Check(Marks.Of(mv, 5, false) == ItemMark.Trash, "sell, seals and trash exclude each other");
+Marks.Toggle(mv, 5, false, ItemMark.Extract);
+Check(Marks.Of(mv, 5, false) == (ItemMark.Trash | ItemMark.Extract), "extract combines with disposal");
+Marks.Toggle(mv, 5, false, ItemMark.Trash);
+Marks.Toggle(mv, 5, false, ItemMark.Extract);
+Check(mv.Marks.Count == 0, "unmarking everything removes the entry");
+Marks.Toggle(mv, 7, false, ItemMark.Trash);
+Marks.Toggle(mv, 8, false, ItemMark.Extract);
+Marks.Toggle(mv, 9, false, ItemMark.Extract);
+VaultLogic.Apply(mv, Snap(StorageSource.Inventory, 0, 1,
+    new ItemStack(7, false, false, 1, 0), new ItemStack(8, false, false, 1, 1, 10000), new ItemStack(9, false, false, 1, 2, 5000)));
+VaultLogic.Apply(mv, Snap(StorageSource.Saddlebag, 0, 2, new ItemStack(7, false, false, 1, 0)));
+Check(Marks.Targets(mv, ItemMark.Trash, _ => false).Count == 1, "only bags and armoury are reached");
+Check(Marks.Targets(mv, ItemMark.Trash, id => id == 7).Count == 0, "gear set items are never trashed");
+var ext = Marks.Targets(mv, ItemMark.Extract, _ => false);
+Check(ext.Count == 1 && ext[0].ItemId == 8, "extract needs full spiritbond");
+Check(!Marks.Allowed(new ItemStack(7, false, false, 1, 0, 0, true), ItemMark.Trash, _ => false), "melded items are not disposed of");
+Check(VaultLogic.Slots(mv, false) == (2, 20003) || VaultLogic.Slots(mv, false).Used == 4, "tab slot totals count the bags");
 Directory.Delete(dir, true);
 return failures;

@@ -63,3 +63,11 @@ https://raw.githubusercontent.com/yurammaruy/EorzeanVault/main/repo.json
 ## Hinweis
 
 Drittanbieter-Plugins sind laut den Nutzungsbedingungen von Square Enix nicht erlaubt. Nutzung auf eigene Gefahr. FINAL FANTASY XIV © SQUARE ENIX. Fanprojekt ohne Verbindung zu Square Enix.
+
+## Markierungen und Sammelaktionen
+
+- **Rechtsklick** auf ein Item öffnet das Spielmenü mit Extras: *verkaufen*, *gegen Siegel verkaufen*, *Müll*, *Materia extrahieren*.
+- **Verkaufen / Siegel:** Beim NPC-Shop oder der Expertenlieferung erscheint ein Fenster mit den markierten Items; nach Bestätigung wird einzeln verkauft.
+- **Müll löschen** und **Materia extrahieren:** Schaltflächen unten, immer mit Bestätigungsliste. Gearset-Items und Items mit Materia werden nie weggeworfen.
+- Filter **Anzeigen**: extrahierbar, bereit (100 %) oder markiert.
+- Alles läuft über die Spielfenster, ein Item nach dem anderen, jederzeit stoppbar. Automatisierung kann gegen die Nutzungsbedingungen verstoßen; auf eigenes Risiko.

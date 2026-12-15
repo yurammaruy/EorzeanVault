@@ -63,3 +63,11 @@ https://raw.githubusercontent.com/yurammaruy/EorzeanVault/main/repo.json
 ## Avertissement
 
 Les plugins tiers ne sont pas autorisés par les conditions d'utilisation de Square Enix. À vos risques. FINAL FANTASY XIV © SQUARE ENIX. Projet de fan, sans lien avec Square Enix.
+
+## Marques et actions groupées
+
+- **Clic droit** sur un objet : menu du jeu avec en plus *vendre*, *vendre contre sceaux*, *déchet*, *extraire la matéria*.
+- **Vendre / Sceaux :** chez un PNJ ou à la Livraison experte, une fenêtre liste les objets marqués ; après confirmation, la vente se fait un par un.
+- **Supprimer les déchets** et **Extraire la matéria :** boutons en bas, toujours avec liste de confirmation. Les objets de panoplie ou sertis de matéria ne sont jamais jetés.
+- Filtre **Afficher** : extractibles, prêts (100 %) ou marqués.
+- Tout passe par les fenêtres du jeu, un objet à la fois, avec bouton d'arrêt. Automatiser peut enfreindre les CGU ; à vos risques.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dalamud.Game;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
@@ -26,12 +27,16 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ITextureProvider Textures { get; private set; } = null!;
     [PluginService] internal static ISigScanner SigScanner { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
+    [PluginService] internal static IContextMenu ContextMenu { get; private set; } = null!;
 
     private readonly WindowSystem windows = new("EorzeanVault");
     private readonly MainWindow mainWindow;
     private readonly Scanner scanner;
     private readonly SaddlebagWindow saddlebag;
     private readonly VaultStore store;
+    private readonly MarkMenu markMenu;
+    private readonly OfferWindow offerWindow;
 
     private ulong contentId;
     private DateTime nextScan = DateTime.MinValue;
@@ -45,9 +50,15 @@ public sealed class Plugin : IDalamudPlugin
         store = new VaultStore(PluginInterface.GetPluginConfigDirectory());
         Mover = new Mover(scanner, Catalog, Condition, SigScanner, Log);
 
-        saddlebag = new SaddlebagWindow(scanner, Condition, GameGui);
+        Ui = new NativeUi(GameGui, Framework);
+        Bulk = new BulkRunner(Ui, Catalog, Condition, SigScanner, Log);
+        saddlebag = new SaddlebagWindow(scanner, Condition, GameGui, AddonLifecycle);
+        markMenu = new MarkMenu(ContextMenu, Catalog, () => Vault, MarkChanged);
+        Fonts = new Theme(PluginInterface);
         mainWindow = new MainWindow(this);
+        offerWindow = new OfferWindow(this) { IsOpen = true };
         windows.AddWindow(mainWindow);
+        windows.AddWindow(offerWindow);
         ApplyLanguage();
 
         Commands.AddHandler(Command, new CommandInfo(OnCommand) { HelpMessage = Loc.T("command.help") });
@@ -63,6 +74,25 @@ public sealed class Plugin : IDalamudPlugin
 
     internal Mover Mover { get; }
 
+    internal NativeUi Ui { get; }
+
+    internal BulkRunner Bulk { get; }
+
+    internal Theme Fonts { get; }
+
+    internal void ToggleMark(uint itemId, bool hq, ItemMark mark)
+    {
+        if (Vault == null)
+            return;
+
+        Marks.Toggle(Vault, itemId, hq, mark);
+        MarkChanged();
+    }
+
+    /// <summary>Marked items an action would reach right now.</summary>
+    internal List<Target> Targets(ItemMark mark) =>
+        Vault == null ? [] : Marks.Targets(Vault, mark, NativeUi.GearSetItems().Contains);
+
     /// <summary>Retainer whose window is open right now, or null.</summary>
     internal ulong? ActiveRetainer => scanner.ActiveRetainer();
 
@@ -75,12 +105,19 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         Framework.Update -= OnUpdate;
-        Framework.RunOnFrameworkThread(() => saddlebag.Update(false));
+        markMenu.Dispose();
+        Framework.RunOnFrameworkThread(() =>
+        {
+            Bulk.Reset();
+            saddlebag.Update(false);
+            saddlebag.Dispose();
+        });
         PluginInterface.UiBuilder.Draw -= windows.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= mainWindow.Toggle;
         PluginInterface.UiBuilder.OpenConfigUi -= mainWindow.Toggle;
         windows.RemoveAllWindows();
         Commands.RemoveHandler(Command);
+        Fonts.Dispose();
         Flush();
     }
 
@@ -101,6 +138,9 @@ public sealed class Plugin : IDalamudPlugin
         VaultLogic.Forget(Vault, source, ownerId);
         MarkChanged();
     }
+
+    /// <summary>Game actions started from a button run on the game's own thread, next tick.</summary>
+    internal void RunOnGame(Action action) => Framework.RunOnTick(action, delayTicks: 1);
 
     private void ApplyLanguage()
     {
@@ -129,6 +169,7 @@ public sealed class Plugin : IDalamudPlugin
         saddlebag.Update(mainWindow.IsOpen && Configuration.OpenSaddlebag && Player.IsLoaded);
 
         var now = DateTime.UtcNow;
+        Bulk.Update();
         if (Mover.Update())
             nextScan = DateTime.MinValue; // show the result right away
 
@@ -144,6 +185,7 @@ public sealed class Plugin : IDalamudPlugin
             contentId = id;
             Vault = id == 0 ? null : store.Load(id);
             Mover.Reset();
+            Bulk.Reset();
             Revision++;
         }
 

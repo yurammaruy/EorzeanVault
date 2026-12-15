@@ -14,7 +14,10 @@ public enum StorageSource
     Storeroom,
 }
 
-public sealed record ItemStack(uint ItemId, bool Hq, bool Collectable, int Quantity, int Slot);
+/// <param name="Spiritbond">10000 is fully spiritbonded; 0 for collectables, which reuse the field.</param>
+/// <param name="Melded">Has materia attached.</param>
+public sealed record ItemStack(
+    uint ItemId, bool Hq, bool Collectable, int Quantity, int Slot, int Spiritbond = 0, bool Melded = false);
 
 /// <summary>Last known contents of one game container.</summary>
 public sealed class ContainerSnapshot
@@ -39,6 +42,9 @@ public sealed class CharacterVault
     public Dictionary<ulong, int> RetainerItemCounts { get; set; } = [];
 
     public bool HasPremiumSaddlebag { get; set; }
+
+    /// <summary>What the player wants done with an item, keyed by <see cref="Marks.Key"/>.</summary>
+    public Dictionary<string, ItemMark> Marks { get; set; } = [];
 
     public static string Key(ulong ownerId, int container) => $"{ownerId}:{container}";
 }

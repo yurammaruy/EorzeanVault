@@ -63,3 +63,11 @@ https://raw.githubusercontent.com/yurammaruy/EorzeanVault/main/repo.json
 ## Notice
 
 Third-party plugins are not permitted by the Square Enix Terms of Service. Use at your own risk. FINAL FANTASY XIV © SQUARE ENIX. Fan project, not affiliated with Square Enix.
+
+## Marks and bulk actions
+
+- **Right-click** an item for the game's own menu, with extra choices: *sell*, *sell for Seals*, *trash* and *extract materia*. Each mark puts an icon on the item.
+- **Sell / Seals:** opening an NPC shop or the Grand Company Expert Delivery shows a window with the marked items; you confirm and it sells them one by one.
+- **Delete trash** and **Extract materia:** buttons in the bottom bar, always with a list to confirm. Gear set items and items with materia attached are never discarded.
+- **Show** filter: extractable, ready (100%) or marked.
+- It all goes through the game's own windows, one item at a time, and can be stopped. Automating actions may break the Terms of Service; use at your own risk.

@@ -1,3 +1,6 @@
+using System;
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -9,13 +12,31 @@ namespace EorzeanVault.Game;
 /// Keeps the game's saddlebag open but not drawn while the vault is open. The game still has it
 /// open, so its items can be read and moved. A saddlebag the player opened is left alone.
 /// </summary>
-public sealed unsafe class SaddlebagWindow(Scanner scanner, ICondition condition, IGameGui gameGui)
+public sealed unsafe class SaddlebagWindow : IDisposable
 {
     private const string Name = "InventoryBuddy";
+
+    private readonly Scanner scanner;
+    private readonly ICondition condition;
+    private readonly IGameGui gameGui;
+    private readonly IAddonLifecycle lifecycle;
 
     private bool tried;
     private bool openedByUs;
     private bool appeared;
+
+    public SaddlebagWindow(Scanner scanner, ICondition condition, IGameGui gameGui, IAddonLifecycle lifecycle)
+    {
+        this.scanner = scanner;
+        this.condition = condition;
+        this.gameGui = gameGui;
+        this.lifecycle = lifecycle;
+
+        // Right before the game draws it, so it never shows, not even for the first frame.
+        lifecycle.RegisterListener(AddonEvent.PreDraw, Name, OnPreDraw);
+    }
+
+    public void Dispose() => lifecycle.UnregisterListener(OnPreDraw);
 
     public void Update(bool wanted)
     {
@@ -28,7 +49,7 @@ public sealed unsafe class SaddlebagWindow(Scanner scanner, ICondition condition
 
         if (openedByUs)
         {
-            KeepHidden();
+            Watch();
             return;
         }
 
@@ -40,23 +61,28 @@ public sealed unsafe class SaddlebagWindow(Scanner scanner, ICondition condition
         if (scanner.AnyVisible([Name]))
             return;
 
-        Agent()->Show();
         openedByUs = true;
         appeared = false;
+        Agent()->Show();
     }
 
-    private void KeepHidden()
+    private void OnPreDraw(AddonEvent type, AddonArgs args)
+    {
+        if (openedByUs)
+            Draw((AtkUnitBase*)args.Addon.Address, false);
+    }
+
+    private void Watch()
     {
         if (scanner.AnyVisible([Name]))
         {
             appeared = true;
-            Draw(false);
         }
         else if (appeared)
         {
             // Closed from outside, for instance with the saddlebag key.
-            Draw(true);
             openedByUs = false;
+            Draw(Addon(), true);
         }
     }
 
@@ -66,16 +92,16 @@ public sealed unsafe class SaddlebagWindow(Scanner scanner, ICondition condition
             return;
 
         // Make it drawable again before closing, so the next normal opening shows it.
-        Draw(true);
+        openedByUs = false;
+        Draw(Addon(), true);
         if (scanner.AnyVisible([Name]))
             Agent()->Hide();
-
-        openedByUs = false;
     }
 
-    private void Draw(bool visible)
+    private AtkUnitBase* Addon() => (AtkUnitBase*)gameGui.GetAddonByName(Name).Address;
+
+    private static void Draw(AtkUnitBase* addon, bool visible)
     {
-        var addon = (AtkUnitBase*)gameGui.GetAddonByName(Name).Address;
         if (addon != null && addon->RootNode != null)
             addon->RootNode->ToggleVisibility(visible);
     }
