@@ -114,5 +114,17 @@
   "settings.hidesets.note": "Shows how many slots gear sets take and how many are really free.",
   "panel.sets": "sets: {0}",
   "panel.free": "free: {0}",
-  "bulk.notlisted": "Some items were not in the game's list and were skipped. At delivery, use the 'Show all items' filter."
+  "bulk.notlisted": "Some items were not in the game's list and were skipped. At delivery, use the 'Show all items' filter.",
+  "detail.equiplevel": "Equip level: {0}",
+  "detail.classes": "Classes: {0}",
+  "detail.damage": "Physical damage: {0}",
+  "detail.magdamage": "Magic damage: {0}",
+  "detail.delay": "Delay: {0:0.00}",
+  "detail.defense": "Defense: {0}",
+  "detail.magdefense": "Magic defense: {0}",
+  "detail.materia": "Materia slots: {0}",
+  "detail.price": "NPC sell price: {0:N0} gil",
+  "detail.untradable": "Untradable",
+  "detail.unique": "Unique",
+  "detail.spiritbond": "Spiritbond: {0}%"
 }

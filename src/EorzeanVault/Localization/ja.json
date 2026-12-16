@@ -114,5 +114,17 @@
   "settings.hidesets.note": "ギアセットが占める枠数と、実際の空き枠を表示します。",
   "panel.sets": "セット:{0}",
   "panel.free": "空き:{0}",
-  "bulk.notlisted": "一部のアイテムはゲームのリストになく、スキップしました。納品では「すべてのアイテムを表示」フィルターを使ってください。"
+  "bulk.notlisted": "一部のアイテムはゲームのリストになく、スキップしました。納品では「すべてのアイテムを表示」フィルターを使ってください。",
+  "detail.equiplevel": "装備レベル:{0}",
+  "detail.classes": "装備可能:{0}",
+  "detail.damage": "物理基本性能:{0}",
+  "detail.magdamage": "魔法基本性能:{0}",
+  "detail.delay": "攻撃間隔:{0:0.00}",
+  "detail.defense": "防御力:{0}",
+  "detail.magdefense": "魔法防御力:{0}",
+  "detail.materia": "マテリアスロット:{0}",
+  "detail.price": "NPC売却価格:{0:N0}ギル",
+  "detail.untradable": "取引不可",
+  "detail.unique": "ユニーク",
+  "detail.spiritbond": "錬精度:{0}%"
 }

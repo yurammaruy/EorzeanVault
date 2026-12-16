@@ -114,5 +114,17 @@
   "settings.hidesets.note": "Zeigt, wie viele Plätze Gearsets belegen und wie viele wirklich frei sind.",
   "panel.sets": "Sets: {0}",
   "panel.free": "frei: {0}",
-  "bulk.notlisted": "Einige Items standen nicht in der Spielliste und wurden übersprungen. Nutze bei der Lieferung den Filter 'Alle Items anzeigen'."
+  "bulk.notlisted": "Einige Items standen nicht in der Spielliste und wurden übersprungen. Nutze bei der Lieferung den Filter 'Alle Items anzeigen'.",
+  "detail.equiplevel": "Ausrüstungsstufe: {0}",
+  "detail.classes": "Klassen: {0}",
+  "detail.damage": "Physischer Schaden: {0}",
+  "detail.magdamage": "Magischer Schaden: {0}",
+  "detail.delay": "Verzögerung: {0:0.00}",
+  "detail.defense": "Abwehr: {0}",
+  "detail.magdefense": "Magische Abwehr: {0}",
+  "detail.materia": "Materia-Slots: {0}",
+  "detail.price": "NPC-Verkaufspreis: {0:N0} Gil",
+  "detail.untradable": "Nicht handelbar",
+  "detail.unique": "Einzigartig",
+  "detail.spiritbond": "Seelenband: {0} %"
 }

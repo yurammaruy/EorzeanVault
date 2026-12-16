@@ -114,5 +114,17 @@
   "settings.hidesets.note": "Mostra quantos espaços o gearset ocupa e quantos estão livres de verdade.",
   "panel.sets": "sets: {0}",
   "panel.free": "livres: {0}",
-  "bulk.notlisted": "Alguns itens não estavam na lista do jogo e foram pulados. Na Entrega, use o filtro 'Mostrar todos os itens'."
+  "bulk.notlisted": "Alguns itens não estavam na lista do jogo e foram pulados. Na Entrega, use o filtro 'Mostrar todos os itens'.",
+  "detail.equiplevel": "Nível para equipar: {0}",
+  "detail.classes": "Classes: {0}",
+  "detail.damage": "Dano físico: {0}",
+  "detail.magdamage": "Dano mágico: {0}",
+  "detail.delay": "Intervalo: {0:0.00}",
+  "detail.defense": "Defesa: {0}",
+  "detail.magdefense": "Defesa mágica: {0}",
+  "detail.materia": "Slots de matéria: {0}",
+  "detail.price": "Venda ao NPC: {0:N0} gil",
+  "detail.untradable": "Intransferível",
+  "detail.unique": "Único",
+  "detail.spiritbond": "Spiritbond: {0}%"
 }

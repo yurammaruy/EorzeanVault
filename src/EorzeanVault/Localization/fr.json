@@ -114,5 +114,17 @@
   "settings.hidesets.note": "Montre combien de places les panoplies prennent et combien sont vraiment libres.",
   "panel.sets": "panoplies : {0}",
   "panel.free": "libres : {0}",
-  "bulk.notlisted": "Certains objets n'étaient pas dans la liste du jeu et ont été ignorés. À la livraison, utilisez le filtre « Tout afficher »."
+  "bulk.notlisted": "Certains objets n'étaient pas dans la liste du jeu et ont été ignorés. À la livraison, utilisez le filtre « Tout afficher ».",
+  "detail.equiplevel": "Niveau requis : {0}",
+  "detail.classes": "Classes : {0}",
+  "detail.damage": "Dégâts physiques : {0}",
+  "detail.magdamage": "Dégâts magiques : {0}",
+  "detail.delay": "Délai : {0:0.00}",
+  "detail.defense": "Défense : {0}",
+  "detail.magdefense": "Défense magique : {0}",
+  "detail.materia": "Emplacements de matéria : {0}",
+  "detail.price": "Prix de vente PNJ : {0:N0} gils",
+  "detail.untradable": "Non échangeable",
+  "detail.unique": "Unique",
+  "detail.spiritbond": "Lien spirituel : {0} %"
 }

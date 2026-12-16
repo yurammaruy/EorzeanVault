@@ -10,6 +10,9 @@ namespace EorzeanVault.Game;
 
 public sealed record ItemInfo(string Name, string Category, uint CategoryId, uint Icon, int StackSize, int ItemLevel);
 
+/// <summary>What the game's item window shows, as lines of translation key plus values.</summary>
+public sealed record ItemDetails(string Description, IReadOnlyList<(string Key, object[] Args)> Lines, IReadOnlyList<(string Name, int Value, int Bonus)> Stats);
+
 /// <summary>Which marks make sense for an item.</summary>
 public sealed record ItemRules(bool Sellable, bool SealsEligible, bool Discardable, bool Extractable);
 
@@ -60,6 +63,68 @@ public sealed class ItemCatalog(IDataManager data)
         gathered ??= data.GetExcelSheet<GatheringItem>().Select(g => g.Item.RowId).ToHashSet();
         crafted ??= data.GetExcelSheet<Recipe>().Select(r => r.ItemResult.RowId).ToHashSet();
         return !gathered.Contains(itemId) && !crafted.Contains(itemId);
+    }
+
+    private readonly Dictionary<uint, ItemDetails> details = [];
+
+    /// <summary>Description, requirements and stats of an item, read from the game files.</summary>
+    public ItemDetails Details(uint itemId) =>
+        details.TryGetValue(itemId, out var known) ? known : details[itemId] = LoadDetails(itemId);
+
+    private ItemDetails LoadDetails(uint itemId)
+    {
+        var lines = new List<(string, object[])>();
+        var stats = new List<(string, int, int)>();
+        if (!data.GetExcelSheet<Item>(language).TryGetRow(itemId, out var row))
+            return new ItemDetails(string.Empty, lines, stats);
+
+        if (row.LevelEquip > 1 || row.EquipSlotCategory.RowId != 0)
+            lines.Add(("detail.equiplevel", [(int)row.LevelEquip]));
+
+        var jobs = data.GetExcelSheet<ClassJobCategory>(language).TryGetRow(row.ClassJobCategory.RowId, out var category)
+            ? category.Name.ExtractText()
+            : string.Empty;
+        if (jobs.Length > 0)
+            lines.Add(("detail.classes", [jobs]));
+
+        if (row.DamagePhys > 0)
+            lines.Add(("detail.damage", [(int)row.DamagePhys]));
+        if (row.DamageMag > 0)
+            lines.Add(("detail.magdamage", [(int)row.DamageMag]));
+        if (row.Delayms > 0)
+            lines.Add(("detail.delay", [row.Delayms / 100.0]));
+        if (row.DefensePhys > 0)
+            lines.Add(("detail.defense", [(int)row.DefensePhys]));
+        if (row.DefenseMag > 0)
+            lines.Add(("detail.magdefense", [(int)row.DefenseMag]));
+
+        var names = data.GetExcelSheet<BaseParam>(language);
+        for (var index = 0; index < row.BaseParam.Count; index++)
+        {
+            var id = row.BaseParam[index].RowId;
+            if (id == 0 || !names.TryGetRow(id, out var param))
+                continue;
+
+            var bonus = 0;
+            for (var special = 0; special < row.BaseParamSpecial.Count; special++)
+            {
+                if (row.BaseParamSpecial[special].RowId == id)
+                    bonus = row.BaseParamValueSpecial[special];
+            }
+
+            stats.Add((param.Name.ExtractText(), row.BaseParamValue[index], bonus));
+        }
+
+        if (row.MateriaSlotCount > 0)
+            lines.Add(("detail.materia", [(int)row.MateriaSlotCount]));
+        if (row.PriceLow > 0)
+            lines.Add(("detail.price", [(int)row.PriceLow]));
+        if (row.IsUntradable)
+            lines.Add(("detail.untradable", []));
+        if (row.IsUnique)
+            lines.Add(("detail.unique", []));
+
+        return new ItemDetails(row.Description.ExtractText(), lines, stats);
     }
 
     private readonly Dictionary<uint, ItemRules> rules = [];
@@ -124,6 +189,7 @@ public sealed class ItemCatalog(IDataManager data)
 
         language = value;
         cache.Clear();
+        details.Clear();
     }
 
     public ItemInfo Get(uint itemId)

@@ -651,6 +651,7 @@ public sealed class MainWindow : Window
         ImGui.TextDisabled(info.Category);
         ImGui.TextUnformatted(Loc.T("tooltip.total", entry.Quantity));
         ImGui.TextUnformatted(Loc.T("tooltip.ilvl", info.ItemLevel));
+        DrawDetails(entry);
         ImGui.Separator();
         foreach (var line in Where(vault, entry))
             ImGui.TextUnformatted(line);
@@ -749,6 +750,36 @@ public sealed class MainWindow : Window
         }
 
         OpenMenu(entry);
+    }
+
+    /// <summary>What the game's own item window would show: description, requirements, stats.</summary>
+    private void DrawDetails(VaultEntry entry)
+    {
+        var detail = Catalog.Details(entry.ItemId);
+        var wrap = 380 * ImGuiHelpers.GlobalScale;
+        ImGui.Separator();
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
+
+        if (detail.Description.Length > 0)
+        {
+            ImGui.TextUnformatted(detail.Description);
+            ImGui.Spacing();
+        }
+
+        foreach (var (key, args) in detail.Lines)
+            ImGui.TextUnformatted(Loc.T(key, args));
+
+        foreach (var (name, value, bonus) in detail.Stats)
+        {
+            var extra = entry.Hq && bonus != 0 ? $"  (+{bonus} HQ)" : string.Empty;
+            ImGui.TextUnformatted($"{name} +{value}{extra}");
+        }
+
+        var bond = entry.Locations.Where(l => Marks.Actionable(l.Source)).Select(l => l.Spiritbond).DefaultIfEmpty(0).Max();
+        if (bond > 0 && Catalog.Rules(entry.ItemId).Extractable)
+            ImGui.TextUnformatted(Loc.T("detail.spiritbond", bond / 100));
+
+        ImGui.PopTextWrapPos();
     }
 
     private void OpenMenu(VaultEntry entry)
